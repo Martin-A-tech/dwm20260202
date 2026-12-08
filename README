@@ -1,0 +1,138 @@
+# 🥐 Proyecto Dulce Hogar - Plataforma E-commerce
+
+Backend de microservicios (FastAPI + MongoDB + GraphQL en Node.js) y frontend responsivo para la panadería artesanal "Dulce Hogar".
+Todos los datos de prueba son ficticios.
+
+## 🛠️ Requisitos previos
+* Python 3.10+
+* Node.js y npm (GraphQL Gateway)
+* MongoDB y `mongosh`
+* XAMPP (Apache, para servir el frontend)
+
+## 🧩 Servicios y puertos
+| Servicio | Puerto | Acceso |
+|---|---|---|
+| API Gateway | 8000 | Único punto de entrada del navegador |
+| Auth Service | 8100 | Privado |
+| Inventory | 9200 | Privado |
+| Clients | 9300 | Privado |
+| Orders | 9400 | Privado |
+| Payments | 9500 | Privado |
+| GraphQL Gateway | 8090 | Privado (solo lo llama el API Gateway) |
+
+Los servicios privados exigen el secreto de servicio: una llamada directa sin él responde 403.
+
+---
+
+## 📦 Primera vez (instalación de dependencias)
+```bash
+python3 -m venv Backend/venv            # solo si aún no existe
+source Backend/venv/bin/activate
+pip install fastapi uvicorn motor httpx
+(cd Backend/graphql_gateway && npm install)
+```
+
+## 🚀 Guía de inicio
+
+### 1. Iniciar MongoDB
+```bash
+sudo systemctl start mongodb
+```
+(Debe estar corriendo antes de levantar los servicios; si no, darán error de timeout.)
+
+### 2. Cargar datos de prueba (primera vez, o para restaurar el estado inicial)
+Productos (se puede repetir: borra y vuelve a insertar):
+```bash
+mongosh --quiet dulce_hogar_inventory --eval 'db.products.deleteMany({}); db.products.insertMany([
+  { nombre: "Pan Amasado Tradicional", precio: 1500, img: "img/pan_amasado.jpg", stock: 50 },
+  { nombre: "Pan de Masa Madre", precio: 3500, img: "img/PanMasaMadre.jpg", stock: 20 },
+  { nombre: "Torta Tres Leches", precio: 12000, img: "img/Torta3leches.jpg", stock: 10 },
+  { nombre: "Facturas Surtidas", precio: 4500, img: "img/Facturassurtidas.jpg", stock: 30 },
+  { nombre: "Empanada de Pino", precio: 2500, img: "img/Empanada de pino.jpg", stock: 40 },
+  { nombre: "Pan Integral y Semillas", precio: 2800, img: "img/Panintegralysemilla.jpg", stock: 25 },
+  { nombre: "Berlín de Crema", precio: 1200, img: "img/Berlinesdecrema.jpg", stock: 60 },
+  { nombre: "Croissant Francés", precio: 1800, img: "img/CroissantFrances.jpg", stock: 35 }
+])'
+```
+La cuenta de operador se crea **después de levantar los servicios** (paso 5).
+
+### 3. Liberar puertos (si quedaron procesos colgados)
+```bash
+sudo fuser -k 8000/tcp 8100/tcp 9200/tcp 9300/tcp 9400/tcp 9500/tcp 8090/tcp
+```
+
+### 4. Levantar el backend (los 7 servicios)
+Ejecútalo **desde la raíz del proyecto**. Genera claves aleatorias nuevas en cada arranque (no se guardan en ningún archivo),
+activa el entorno virtual y deja los logs en `logs/`.
+```bash
+source Backend/venv/bin/activate ; mkdir -p logs ; \
+export INTERNAL_GATEWAY_SECRET="$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')" ; \
+export OUT_INTROSPECTION_SECRET="$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')" ; \
+export GATEWAY_SECRET="$INTERNAL_GATEWAY_SECRET" ; \
+(cd Backend/auth_service && uvicorn main:app --host 127.0.0.1 --port 8100 > ../../logs/auth.log 2>&1 &) ; \
+(cd Backend/Inventory && uvicorn main:app --host 127.0.0.1 --port 9200 > ../../logs/inventory.log 2>&1 &) ; \
+(cd Backend/clients && uvicorn main:app --host 127.0.0.1 --port 9300 > ../../logs/clients.log 2>&1 &) ; \
+(cd Backend/orders && uvicorn main:app --host 127.0.0.1 --port 9400 > ../../logs/orders.log 2>&1 &) ; \
+(cd Backend/payments && uvicorn main:app --host 127.0.0.1 --port 9500 > ../../logs/payments.log 2>&1 &) ; \
+(cd Backend/graphql_gateway && node server.js > ../../logs/graphql.log 2>&1 &) ; \
+(cd Backend/api_gateway && uvicorn main:app --host 127.0.0.1 --port 8000 > ../../logs/gateway.log 2>&1 &) ; \
+sleep 4 ; echo "✅ Servicios iniciados (logs en ./logs)"
+```
+Comprobar que responde:
+```bash
+curl -s http://127.0.0.1:8000/api/products | head -c 200 ; echo
+```
+
+### 5. Crear la cuenta de operador (solo si la base de usuarios está vacía)
+La primera cuenta registrada con el correo `admin@dulcehogar.cl` recibe el rol *operador*. Reemplaza `<clave-admin>` por la clave que quieras usar:
+```bash
+curl -s -X POST http://127.0.0.1:8100/register -H "Content-Type: application/json" \
+  -d '{"username":"admin@dulcehogar.cl","password":"<clave-admin>"}'
+```
+(Si responde "El usuario ya existe", ya estaba creada.)
+
+### 6. Levantar el frontend
+1. Abre XAMPP y enciende el módulo **Apache**.
+2. Abre el navegador en `http://localhost/dwm20260202/Frontend/index.html`.
+3. Inicia sesión desde el enlace "Iniciar Sesión" del pie de página.
+
+---
+
+## 🛑 Apagar los servicios
+```bash
+pkill -f "uvicorn main:app" ; pkill -f "node server.js"
+```
+
+## 🔄 Restaurar el estado inicial (borra TODOS los datos del proyecto)
+```bash
+for d in inventory orders payments clients auth; do mongosh --quiet dulce_hogar_$d --eval 'db.dropDatabase()'; done
+```
+Luego repite el paso 2 (productos) y el paso 5 (cuenta de operador).
+
+## 🧪 Pruebas automatizadas (Evaluación 3)
+Con los servicios corriendo y el entorno virtual activo, desde la carpeta donde está `pruebas_e3.py`:
+```bash
+export E3_ADMIN_PASS='<clave-admin>' E3_CLIENT_PASS='<clave-de-prueba-clientes>'
+python pruebas_e3.py --run A
+python pruebas_e3.py --run B
+python pruebas_e3.py --informe
+```
+Crea la carpeta `evidencias/` (resultados, evidencias depuradas y tablas del informe). Las pruebas manuales de interfaz se registran en `evidencias/manuales.csv`.
+
+## 🔎 Probar a mano con curl
+Iniciar sesión sin imprimir el token (queda en la variable `TOKEN`):
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/login -H "Content-Type: application/json" \
+  -d '{"username":"admin@dulcehogar.cl","password":"<clave-admin>"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+```
+Crear un pedido (reemplaza `<ID_PRODUCTO>` por un `id` de `GET /api/products`; el `total` debe ser el precio real del catálogo):
+```bash
+curl -X POST http://127.0.0.1:8000/api/orders -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+  -d '{"cliente_email":"admin@dulcehogar.cl","items":[{"id":"<ID_PRODUCTO>","nombre":"Producto","precio":1500}],"total":1500,"idempotency_key":"prueba-1"}'
+```
+
+## ❓ Problemas frecuentes
+* **Error 500 / timeout al cargar productos:** MongoDB no está corriendo (`sudo systemctl start mongodb`).
+* **"... no está configurado" al iniciar un servicio:** faltan las variables de entorno; ejecuta el bloque completo del paso 4 en la misma terminal.
+* **El frontend no carga productos:** revisa que el API Gateway responda en el puerto 8000 y que Apache esté encendido.
+* **Un puerto está ocupado:** ejecuta el paso 3 y vuelve a levantar.

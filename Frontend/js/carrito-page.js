@@ -51,10 +51,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = localStorage.getItem('dulceHogarEmail');
 
       if (!token || !email) {
-        alert(' Debes iniciar sesión para poder comprar.');
+        alert('Debes iniciar sesión para poder comprar.');
+        window.location.href = 'index.html';
         return;
       }
 
+      const idempotencyKey = crypto.randomUUID();
       const total = cartItems.reduce((acc, item) => acc + item.precio, 0);
       
       btnPagar.disabled = true;
@@ -72,11 +74,14 @@ document.addEventListener('DOMContentLoaded', () => {
             cliente_email: email,
             items: cartItems.map(i => ({ id: String(i.id), nombre: i.nombre, precio: i.precio })),
             total: total,
-            idempotency_key: `compra-${Date.now()}` // Evita duplicados
+            idempotency_key: idempotencyKey 
           })
         });
 
-        if (!resOrder.ok) throw new Error('Error al crear el pedido');
+        if (!resOrder.ok) {
+          const errorData = await resOrder.json();
+          throw new Error(errorData.detail || 'Error al crear el pedido');
+        }
         const orderData = await resOrder.json();
 
         // 2. Procesar el pago en el Gateway
@@ -86,10 +91,17 @@ document.addEventListener('DOMContentLoaded', () => {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}` 
           },
-          body: JSON.stringify({ order_id: orderData.id, monto: total })
+          body: JSON.stringify({ 
+            order_id: orderData.id, 
+            monto: total, 
+            tarjeta: "1234" // Simulamos una tarjeta aprobada por defecto
+          })
         });
 
-        if (!resPayment.ok) throw new Error('Error al procesar el pago');
+        if (!resPayment.ok) {
+          const errorData = await resPayment.json();
+          throw new Error(errorData.detail || 'Error al procesar el pago');
+        }
 
         alert(`¡Gracias por tu compra en Dulce Hogar! 🥐\nPedido N°: ${orderData.id}\nTotal: $${total.toLocaleString('es-CL')}`);
         
@@ -97,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCart();
 
       } catch (error) {
-        alert(` ${error.message}`);
+        alert(`❌ ${error.message}`);
       } finally {
         btnPagar.disabled = false;
         btnPagar.textContent = 'Proceder al Pago';

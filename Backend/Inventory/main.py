@@ -97,3 +97,52 @@ async def delete_product(product_id: str):
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Producto no encontrado")
     return None
+
+from pydantic import BaseModel
+
+class ItemReserva(BaseModel):
+    id: str
+    cantidad: int = Field(gt=0)
+
+@app.post("/products/reserve", dependencies=[Depends(verify_gateway)])
+async def reserve_stock(items: List[ItemReserva]):
+    # 1. Verificar si hay stock suficiente
+    for item in items:
+        if not ObjectId.is_valid(item.id):
+            raise HTTPException(status_code=400, detail=f"ID inválido: {item.id}")
+        
+        producto = await collection.find_one({"_id": ObjectId(item.id)})
+        if not producto:
+            raise HTTPException(status_code=404, detail=f"Producto {item.id} no encontrado")
+        
+        if producto["stock"] < item.cantidad:
+            raise HTTPException(status_code=400, detail=f"Stock insuficiente para {producto['nombre']}. Quedan {producto['stock']}")
+
+    # 2. Descuento atómico condicionado a stock disponible
+    descontados = []
+    for item in items:
+        res = await collection.update_one(
+            {"_id": ObjectId(item.id), "stock": {"$gte": item.cantidad}},
+            {"$inc": {"stock": -item.cantidad}}
+        )
+        if res.modified_count == 0:
+            # Revertimos lo descontado en este mismo lote si falló a mitad de camino
+            for prev in descontados:
+                await collection.update_one(
+                    {"_id": ObjectId(prev.id)},
+                    {"$inc": {"stock": prev.cantidad}}
+                )
+            raise HTTPException(status_code=400, detail=f"Stock insuficiente o modificado para producto {item.id}")
+        descontados.append(item)
+    
+    return {"status": "success", "message": "Stock reservado exitosamente"}
+
+@app.post("/products/restore", dependencies=[Depends(verify_gateway)])
+async def restore_stock(items: List[ItemReserva]):
+    for item in items:
+        if ObjectId.is_valid(item.id):
+            await collection.update_one(
+                {"_id": ObjectId(item.id)},
+                {"$inc": {"stock": item.cantidad}} # Suma el stock de vuelta
+            )
+    return {"status": "success", "message": "Stock restaurado"}

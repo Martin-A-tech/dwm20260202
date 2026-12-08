@@ -36,7 +36,6 @@ app = FastAPI(title="Clients Service - Dulce Hogar", lifespan=lifespan)
 class ClientIn(BaseModel):
     nombre: str
     email: str
-    password: str # En un caso real, esto debe ir hasheado
 
 class ClientOut(BaseModel):
     id: str

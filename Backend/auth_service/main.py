@@ -40,6 +40,9 @@ class LoginRequest(BaseModel):
 class IntrospectionRequest(BaseModel):
     token: str
 
+class LogoutRequest(BaseModel):
+    token: str
+
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
@@ -101,3 +104,10 @@ async def introspect(req: IntrospectionRequest, x_gateway_secret: str = Header(N
         "username": session["username"],
         "roles": session["roles"]
     }
+
+@app.post("/logout")
+async def logout(req: LogoutRequest):
+    result = await sessions_collection.delete_one({"token": req.token})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=401, detail="Token inválido o sesión ya cerrada")
+    return {"message": "Sesión cerrada exitosamente"}

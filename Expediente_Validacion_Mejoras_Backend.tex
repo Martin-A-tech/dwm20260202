@@ -1,0 +1,203 @@
+\documentclass[12pt, a4paper]{article}
+
+% Paquetes necesarios
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+
+% Configuración de colores para código
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% Metadatos del documento
+\title{\textbf{Expediente de Validación y Mejoras del Backend}\\ \Large Plataforma Comercial ``Dulce Hogar''}
+\author{Martin Araneda}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este documento presenta el expediente de validación de la integración frontend-backend para la plataforma ``Dulce Hogar''. Se detalla el proceso de corrección de las brechas identificadas en la Evaluación 2, la implementación de integridad transaccional (reserva y compensación de stock), validación de precios en el servidor y la integración de la pantalla de GraphQL. Además, se exponen las evidencias empíricas y la matriz de trazabilidad que demuestran el correcto funcionamiento del sistema bajo el modelo de seguridad Zero Trust.
+\end{abstract}
+
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Ficha del Entorno y Línea Base}
+Para garantizar la reproducibilidad de las pruebas, se detalla el entorno técnico utilizado en el desarrollo y validación del sistema.
+
+\begin{itemize}
+    \item \textbf{Sistema Operativo:} Arch Linux.
+    \item \textbf{Backend:} FastAPI (Python 3.12), Node.js (GraphQL Gateway), MongoDB (Persistencia).
+    \item \textbf{Frontend:} HTML5, Vanilla JS (Módulos ES6), Bootstrap 5.
+    \item \textbf{Servidor Web Local:} XAMPP (Apache).
+    \item \textbf{Variables de Entorno Requeridas:} \texttt{INTERNAL\_GATEWAY\_SECRET}, \texttt{OUT\_INTROSPECTION\_SECRET}, \texttt{GATEWAY\_SECRET}.
+\end{itemize}
+
+\subsection{Comando de Inicio Reproducible}
+Para levantar el ecosistema completo de 7 microservicios, se utiliza el siguiente script de Bash:
+\begin{lstlisting}[language=bash]
+sudo systemctl start mongodb
+source Backend/venv/bin/activate ; \
+export INTERNAL_GATEWAY_SECRET="gateway-api-secret-456" ; \
+export OUT_INTROSPECTION_SECRET="GatewaySecret789" ; \
+export GATEWAY_SECRET="gateway-api-secret-456" ; \
+(cd Backend/api_gateway && uvicorn main:app --reload --port 8000 > /dev/null 2>&1 &) ; \
+(cd Backend/auth_service && uvicorn main:app --reload --port 8100 > /dev/null 2>&1 &) ; \
+(cd Backend/Inventory && uvicorn main:app --reload --port 9200 > /dev/null 2>&1 &) ; \
+(cd Backend/clients && uvicorn main:app --reload --port 9300 > /dev/null 2>&1 &) ; \
+(cd Backend/orders && uvicorn main:app --reload --port 9400 > /dev/null 2>&1 &) ; \
+(cd Backend/payments && uvicorn main:app --reload --port 9500 > /dev/null 2>&1 &) ; \
+(cd Backend/graphql_gateway && node server.js > /dev/null 2>&1 &)
+\end{lstlisting}
+
+\section{Inventario de Flujos Críticos}
+Se identificaron y priorizaron tres recorridos críticos que cubren lectura, cambio persistente de estado y acceso protegido, según exige la evaluación.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|c|X|c|c|}
+\hline
+\textbf{ID} & \textbf{Objetivo del Flujo} & \textbf{Riesgo} & \textbf{Servicios} \\ \hline
+F01 & Visualizar catálogo y stock actualizado. & Alto (Sobreventa) & Gateway, Inventory \\ \hline
+F02 & Crear pedido y reservar stock. & Crítico (Pérdida de inventario) & Gateway, Orders, Inventory \\ \hline
+F03 & Procesar pago y compensar stock si falla. & Crítico (Inconsistencia de datos) & Gateway, Payments, Orders \\ \hline
+F04 & Consultar historial de pedidos con detalle. & Medio (Privacidad) & Gateway, GraphQL \\ \hline
+F05 & Gestión de catálogo (Operador). & Alto (Seguridad) & Gateway, Auth, Inventory \\ \hline
+\end{tabularx}
+\caption{Inventario de flujos del caso de negocio.}
+\end{table}
+
+\section{Criterios de Aceptación y Protocolo de Pruebas}
+A continuación, se detallan las pruebas ejecutadas para validar las correcciones solicitadas por el docente, aplicando la regla: \textit{Requisito \(\rightarrow\) Criterio \(\rightarrow\) Prueba \(\rightarrow\) Ejecución \(\rightarrow\) Evidencia \(\rightarrow\) Conclusión}.
+
+\subsection{P01: Reserva efectiva de stock (F02)}
+\textbf{Criterio de Aceptación (CA01):} Al crear un pedido, el microservicio de inventario debe descontar las unidades correspondientes antes de guardar la orden.
+\begin{itemize}
+    \item \textbf{Precondición:} Base de datos con stock inicial de 50 unidades para ``Pan Amasado''.
+    \item \textbf{Ejecución (RUN01):} Se envía un \texttt{POST /api/orders} simulando la compra de 1 unidad.
+    \item \textbf{Resultado Esperado:} Estado 200 OK y stock reducido a 49 en MongoDB.
+    \item \textbf{Evidencia (E01):} Consulta a MongoDB tras la ejecución.
+\end{itemize}
+% INSERTAR CAPTURA AQUI (Terminal mostrando stock 49)
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{evidencia_stock_49.png}
+    \caption{Evidencia E01: Verificación de reserva de stock en base de datos.}
+    \label{fig:stock}
+\end{figure}
+
+\subsection{P02: Validación de precios (Anti-tampering)}
+\textbf{Criterio de Aceptación (CA02):} El servidor no debe confiar en los precios enviados por el navegador. Si el total difiere del valor real en la base de datos, el pedido debe rechazarse.
+\begin{itemize}
+    \item \textbf{Ejecución (RUN02):} Se envía un \texttt{POST /api/orders} alterando el JSON para que un pan cueste \$1 en lugar de \$1500.
+    \item \textbf{Resultado Esperado:} HTTP 400 Bad Request (\textit{``El precio total ha sido alterado...''}).
+    \item \textbf{Evidencia (E02):} Captura de la terminal con el bloqueo del Gateway.
+\end{itemize}
+% INSERTAR CAPTURA AQUI (Terminal mostrando error 400 de precio alterado)
+
+\subsection{P03: Compensación de pago rechazado (F03)}
+\textbf{Criterio de Aceptación (CA03):} Si la pasarela de pagos rechaza la transacción, el sistema debe ejecutar una acción compensatoria devolviendo el stock al inventario para evitar pérdidas.
+\begin{itemize}
+    \item \textbf{Precondición:} Stock actual en 49 unidades.
+    \item \textbf{Ejecución (RUN03):} Se envía un \texttt{POST /api/payments} con un número de tarjeta terminado en \texttt{0000} (simulador de rechazo).
+    \item \textbf{Resultado Esperado:} HTTP 400 (Pago rechazado) y el stock en MongoDB debe volver a 49.
+    \item \textbf{Evidencia (E03):} Log del microservicio de pagos y consulta a MongoDB.
+\end{itemize}
+
+\subsection{P04: Agregación GraphQL y UI (F04)}
+\textbf{Criterio de Aceptación (CA04):} El frontend debe consumir una consulta GraphQL que una datos de \textit{Orders} e \textit{Inventory} para mostrar el historial del cliente autenticado.
+\begin{itemize}
+    \item \textbf{Ejecución (RUN04):} El usuario inicia sesión y accede a la nueva pantalla \texttt{pedidos.html}.
+    \item \textbf{Resultado Esperado:} Renderización de tarjetas con los pedidos y el detalle del stock de cada producto.
+    \item \textbf{Evidencia (E04):} Captura de la interfaz web (Frontend) y del JSON retornado por el Gateway.
+\end{itemize}
+% INSERTAR CAPTURA AQUI (Pantalla de "Mis Pedidos" en el navegador)
+
+\subsection{P05: Seguridad Zero Trust y Aislamiento (F05)}
+\textbf{Criterio de Aceptación (CA05):} Los microservicios internos no deben ser accesibles sin el token de servicio (Gateway Secret), bloqueando peticiones directas.
+\begin{itemize}
+    \item \textbf{Ejecución (RUN05):} Se realiza un \texttt{curl} directo al puerto 9200 (Inventory) sin la cabecera secreta.
+    \item \textbf{Resultado Esperado:} HTTP 403 Forbidden (\textit{``Solicitud no autorizada''}).
+    \item \textbf{Evidencia (E05):} Captura de la terminal demostrando el bloqueo.
+\end{itemize}
+
+\section{Bitácora de Integración e Incidencias}
+Durante el proceso de integración, se detectaron y resolvieron los siguientes problemas técnicos:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|c|X|X|}
+\hline
+\textbf{ID} & \textbf{Incidencia Detectada} & \textbf{Resolución Aplicada} \\ \hline
+INC-01 & \textit{Timeout} en el Gateway (Error 500) al consultar catálogo. & Se detectó que el servicio de MongoDB no estaba iniciado. Se configuró el script de arranque para verificar el estado de la BD. \\ \hline
+INC-02 & Imágenes 404 en el frontend (ej. \texttt{Torta3Leches.jpg}). & Las rutas en MongoDB no coincidían con los nombres exactos de los archivos en Linux (case-sensitive). Se actualizaron los documentos. \\ \hline
+INC-03 & GraphQL denegaba acceso con token válido. & El servidor de Node.js requería la variable \texttt{GATEWAY\_SECRET}, pero el script de arranque no la exportaba. Se agregó al archivo de inicio. \\ \hline
+INC-04 & Variables en \texttt{localStorage} mostraban rol como \texttt{null}. & El \texttt{loginForm.js} no guardaba el rol retornado por el Auth Service. Se actualizó el script para persistir la variable. \\ \hline
+\end{tabularx}
+\caption{Bitácora de incidencias de integración.}
+\end{table}
+
+\section{Matriz de Trazabilidad de la Evaluación}
+La siguiente tabla relaciona las brechas de la evaluación anterior con las soluciones implementadas y evidenciadas.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|p{3cm}|X|X|c|}
+\hline
+\textbf{Criterio} & \textbf{Brecha Original (Feedback)} & \textbf{Mejora Implementada (Evidencia)} & \textbf{Estado} \\ \hline
+C8 & \textit{``Comprobación sin reserva efectiva de stock''} & Ruta \texttt{/products/reserve} atómica en Inventory. Comprobado con P01. & Superado \\ \hline
+C8 & \textit{``Falta de controles de compensación''} & Ruta \texttt{/products/restore} gatillada si falla el pago. Comprobado con P03. & Superado \\ \hline
+C8 & \textit{``El servidor confía en precios del cliente''} & Validación de precios consultando a Inventory antes de guardar. Comprobado con P02. & Superado \\ \hline
+C6 & \textit{``Frontend desconectado de GraphQL''} & Creación de \texttt{pedidos.html} y resolver \texttt{getPedidosCliente}. Comprobado con P04. & Superado \\ \hline
+C4/C5 & \textit{``Faltan controles granulares de rol y revocación''} & Implementación de \texttt{/logout} y limpieza de sesión en frontend. & Superado \\ \hline
+C7.1 & \textit{``Caracterización de gRPC insuficiente''} & Documentación de ADR-001 justificando REST por latencia (p95 478ms). & Superado \\ \hline
+\end{tabularx}
+\caption{Matriz de trazabilidad de mejoras.}
+\end{table}
+
+\section{Conclusiones}
+El sistema ``Dulce Hogar'' ha evolucionado desde un backend desconectado hacia una arquitectura de microservicios robusta y validada. 
+
+Las mejoras implementadas no solo resuelven las brechas funcionales (reserva, compensación, GraphQL), sino que fortalecen la seguridad mediante la validación estricta de precios en el servidor y el aislamiento de la red (Zero Trust). El uso de un API Gateway centralizado, junto con la implementación de patrones de idempotencia y compensación transaccional, garantiza que el sistema mantenga la integridad de los datos frente a fallos de red o intentos de fraude por parte del cliente.
+
+Finalmente, el frontend fue completamente adaptado para consumir los servicios reales, demostrando la viabilidad técnica de la plataforma para el negocio de la panadería artesanal.
+
+\end{document}

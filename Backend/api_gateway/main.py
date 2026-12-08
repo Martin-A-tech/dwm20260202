@@ -3,14 +3,24 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request, Response, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse
 
 app = FastAPI(title="API Gateway - Dulce Hogar")
+
+
+# Si un servicio interno no responde, el usuario recibe un 502 controlado (no un 500 genérico)
+@app.exception_handler(httpx.RequestError)
+async def servicio_no_disponible(request: Request, exc: httpx.RequestError):
+    return JSONResponse(
+        status_code=502,
+        content={"detail": "Servicio interno no disponible. Intenta nuevamente en unos instantes."}
+    )
 
 # Permitir que tu Frontend (Live Server) se conecte sin problemas de CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"], # En producción se pone la URL exacta
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -24,9 +34,12 @@ ORDERS_URL = "http://127.0.0.1:9400"
 PAYMENTS_URL = "http://127.0.0.1:9500"
 CLIENTS_URL = "http://127.0.0.1:9300"
 
-# Secretos compartidos (En la vida real, aquí usarías Vault)
-INTERNAL_GATEWAY_SECRET = "gateway-api-secret-456"
-INTROSPECTION_SECRET = "GatewaySecret789"
+# Secretos cargados desde variables de entorno 
+INTERNAL_GATEWAY_SECRET = os.getenv("INTERNAL_GATEWAY_SECRET")
+INTROSPECTION_SECRET = os.getenv("OUT_INTROSPECTION_SECRET")
+
+if not INTERNAL_GATEWAY_SECRET or not INTROSPECTION_SECRET:
+    raise RuntimeError("Faltan variables de entorno: INTERNAL_GATEWAY_SECRET o OUT_INTROSPECTION_SECRET")
 
 # Función que valida el token del usuario consultando al AuthService
 async def authenticate_client(credentials: HTTPAuthorizationCredentials = Depends(security)):
@@ -58,17 +71,24 @@ async def login(request: Request):
         res = await client.post(f"{AUTH_URL}/login", json=body)
         return Response(content=res.content, status_code=res.status_code)
 
+@app.post("/api/logout")
+async def logout(request: Request):
+    body = await request.json()
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        res = await client.post(f"{AUTH_URL}/logout", json=body)
+        return Response(content=res.content, status_code=res.status_code)
+
 @app.get("/api/products")
 async def get_products():
     # Inyecta el secreto para que el microservicio de inventario responda
     async with httpx.AsyncClient() as client:
         res = await client.get(f"{INVENTORY_URL}/products", headers={"X-Gateway-Secret": INTERNAL_GATEWAY_SECRET})
-        return Response(content=res.content, status_code=res.status_code)
+        return Response(content=res.content, status_code=res.status_code, media_type="application/json")
 
 @app.post("/api/products")
 async def create_product(request: Request, auth: dict = Depends(authenticate_client)):
     # Validación de rol en el Gateway: Solo "operador" puede pasar
-    roles = auth.get("roles", "")
+    roles = auth.get("roles", [])
     if "operador" not in roles:
         raise HTTPException(status_code=403, detail="Se requieren permisos de operador")
     
@@ -98,7 +118,12 @@ async def get_client(email: str, auth: dict = Depends(authenticate_client)):
 @app.post("/api/orders")
 async def create_order(request: Request, auth: dict = Depends(authenticate_client)):
     body = await request.json()
-    headers = {"X-Gateway-Secret": INTERNAL_GATEWAY_SECRET, "X-User": auth["username"]}
+    if body.get("cliente_email") != auth["username"]:
+        raise HTTPException(status_code=403, detail="No puedes crear pedidos a nombre de otro usuario")
+    headers = {
+        "X-Gateway-Secret": INTERNAL_GATEWAY_SECRET,
+        "X-Authenticated-User": auth["username"]
+    }
     async with httpx.AsyncClient() as client:
         res = await client.post(f"{ORDERS_URL}/orders", json=body, headers=headers)
         return Response(content=res.content, status_code=res.status_code)
@@ -106,7 +131,10 @@ async def create_order(request: Request, auth: dict = Depends(authenticate_clien
 @app.post("/api/payments")
 async def process_payment(request: Request, auth: dict = Depends(authenticate_client)):
     body = await request.json()
-    headers = {"X-Gateway-Secret": INTERNAL_GATEWAY_SECRET}
+    headers = {
+        "X-Gateway-Secret": INTERNAL_GATEWAY_SECRET,
+        "X-Authenticated-User": auth["username"]
+    }
     async with httpx.AsyncClient() as client:
         res = await client.post(f"{PAYMENTS_URL}/payments", json=body, headers=headers)
         return Response(content=res.content, status_code=res.status_code)
@@ -114,22 +142,28 @@ async def process_payment(request: Request, auth: dict = Depends(authenticate_cl
 @app.post("/graphql")
 async def graphql_proxy(request: Request, auth: dict = Depends(authenticate_client)):
     body = await request.body()
+    roles = ",".join(auth.get("roles", []))
     headers = {
         "Content-Type": "application/json",
-        "X-Gateway-Secret": INTERNAL_GATEWAY_SECRET
+        "X-Gateway-Secret": INTERNAL_GATEWAY_SECRET,
+        "X-Authenticated-User": auth["username"],
+        "X-Authenticated-Roles": roles
     }
-    async with httpx.AsyncClient(timeout=10.0) as client:
+    async with httpx.AsyncClient() as client_http:
         try:
-            res = await client.post(
-                "http://127.0.0.1:8090/graphql", 
-                content=body, 
+            res = await client_http.post(
+                "http://127.0.0.1:8090/graphql",
+                content=body,
                 headers=headers
             )
-            return Response(content=res.content, status_code=res.status_code)
+            return Response(
+                content=res.content,
+                status_code=res.status_code,
+                media_type=res.headers.get("content-type", "application/json")
+            )
         except httpx.RequestError:
-            raise HTTPException(status_code=502, detail="GraphQL Gateway no disponible")
-
-
+            raise HTTPException(status_code=502, detail="Error al conectar con GraphQL Gateway")
+        
 @app.post("/api/clients")
 async def register_client(request: Request):
     body = await request.json()

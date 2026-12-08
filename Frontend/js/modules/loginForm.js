@@ -5,7 +5,7 @@ export const initLoginForm = () => {
 
   if (!loginForm || !emailInput || !passwordInput) return;
 
-  // Efectos visuales que ya tenías
+  // Efectos visuales
   emailInput.addEventListener('focus', () => {
     emailInput.style.border = '2px solid #f59e0b';
     emailInput.style.boxShadow = '0 0 5px rgba(245, 158, 11, 0.5)';
@@ -44,9 +44,10 @@ export const initLoginForm = () => {
         throw new Error(data.detail || 'Credenciales incorrectas');
       }
 
-      // Guardamos el token y el correo para usarlos en el carrito
+      // GUARDAMOS EL TOKEN, EL CORREO Y EL ROL
       localStorage.setItem('dulceHogarToken', data.access_token);
       localStorage.setItem('dulceHogarEmail', emailValue);
+      localStorage.setItem('dulceHogarRol', data.rol); // <-- ¡ESTA ES LA LÍNEA NUEVA!
 
       alert(`¡Bienvenido a Dulce Hogar!\nSesión iniciada como: ${data.rol}`);
 
@@ -57,6 +58,9 @@ export const initLoginForm = () => {
       }
 
       loginForm.reset();
+      
+      // Recargamos la página para que el navbar se actualice (si es que hiciste eso)
+      window.location.reload(); 
 
     } catch (error) {
       alert(`Error de acceso: ${error.message}`);
