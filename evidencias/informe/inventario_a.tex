@@ -3,10 +3,10 @@
 \hline
 \textbf{ID} & \textbf{Flujo} & \textbf{Req.} & \textbf{Rol} & \textbf{Pantalla} & \textbf{Servicios y protocolo} \\ \hline
 \endhead
-F01 & Consultar catálogo & R01 & Visitante & index.html / carta.html (catálogo) & Gateway -> Inventory (REST) \\ \hline
+F01 & Consultar catálogo & R01 & Visitante & index.html /\allowbreak{} carta.html (catálogo) & Gateway -> Inventory (REST) \\ \hline
 F02 & Iniciar y cerrar sesión & R02, R03 & Visitante, cliente, operador & Modal de login (index.html); botón Cerrar Sesión (pedidos.html) & Gateway -> Auth (REST) \\ \hline
 F03 & Crear pedido con reserva de stock & R04, R05, R06 & Cliente & carrito.html & Gateway -> Orders -> Inventory (REST) \\ \hline
-F04 & Pagar pedido (pasarela simulada) & R07, R08 & Cliente & carrito.html & Gateway -> Payments -> Orders / Inventory (REST) \\ \hline
+F04 & Pagar pedido (pasarela simulada) & R07, R08 & Cliente & carrito.html & Gateway -> Payments -> Orders /\allowbreak{} Inventory (REST) \\ \hline
 F05 & Consultar pedidos propios (REST y GraphQL) & R09, R16 & Cliente, operador & pedidos.html (Mis Pedidos) & Gateway -> GraphQL -> Orders + Inventory \\ \hline
 F06 & Administrar catálogo & R10 & Operador & admin.html (Administración) & Gateway -> Inventory (REST) \\ \hline
 F07 & Perfil de cliente & R14 & Cliente & --- (solo API) & Gateway -> Clients (REST) \\ \hline

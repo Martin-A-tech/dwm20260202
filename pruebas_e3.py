@@ -964,7 +964,7 @@ def _git_estado():
     if sh(["git", "rev-parse", "--short", "HEAD"]) == "n/d":
         return "sin repositorio Git"
     try:
-        out = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, timeout=10)
+        out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, timeout=10)
         return "con cambios sin commitear" if out.stdout.strip() else "limpio"
     except Exception:
         return "n/d"
@@ -1083,7 +1083,7 @@ def ejecutar(run):
 # --------------------------------------------------------------------------------------
 def tx(s):
     s = "" if s is None else str(s)
-    rep = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{",
+    rep = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_\allowbreak{}", "/": r"/\allowbreak{}", "{": r"\{",
            "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}", "→": "->", "≥": ">=", "—": "---",
            "–": "--", "“": "``", "”": "''", "’": "'"}
     return "".join(rep.get(ch, ch) for ch in s)
@@ -1185,7 +1185,7 @@ def generar_informe():
     for k, f in FLUJOS.items():
         cas = ", ".join(t["ca_id"] for t in TESTS if t["flujo"] == k) or "sin criterio"
         filas.append([tx(k), tx(f["datos"]), tx(f["crit"]), tx(f["ext"]), tx(f["ini"]), tx(cas)])
-    escribir("inventario_b.tex", lt([0.6, 2.0, 1.0, 2.2, 2.4, 2.0],
+    escribir("inventario_b.tex", lt([0.6, 2.0, 1.25, 2.2, 2.2, 2.0],
              ["ID", "Datos afectados", "Criticidad", "Dependencia externa (tipo)", "Estado inicial", "Criterios asociados"], filas))
     fichas = []
     for t in TESTS:
@@ -1217,7 +1217,7 @@ def generar_informe():
         d = runs[r]
         filas.append([tx(f"RUN-{r}"), tx(d["inicio"]), tx(d["fin"]), tx(d["ejecutor"]), tx(d["host"]),
                       tx(f"{d['commit']} ({d.get('git_estado', '')})"), tx("sí" if r in consideradas else "no (otra versión)")])
-    escribir("ejecuciones.tex", lt([1.0, 2.4, 2.4, 1.4, 1.6, 2.4, 1.8],
+    escribir("ejecuciones.tex", lt([1.5, 2.4, 2.4, 1.4, 1.4, 2.2, 1.8],
              ["Ejecución", "Inicio", "Fin", "Ejecutor", "Equipo", "Commit", "En indicadores"], filas))
     # --- resultados por ejecución (automáticas + manuales) ---
     bloques = []
@@ -1229,7 +1229,7 @@ def generar_informe():
             e, obs, ev, _ = resultado(t["id"], r, runs, manual)
             filas.append([tx(t["id"]), tx(t["nombre"]), estado_tex(e), tx(obs), tx(ev)])
         bloques.append(rf"\subsubsection*{{Ejecución RUN-{tx(r)} (commit {tx(runs[r]['commit'])})}}")
-        bloques.append(lt([0.6, 2.6, 1.3, 5.6, 1.9], ["Prueba", "Nombre", "Estado", "Resultado observado", "Evidencia"], filas))
+        bloques.append(lt([0.9, 2.5, 1.3, 5.4, 1.4], ["Prueba", "Nombre", "Estado", "Resultado observado", "Evidencia"], filas))
     escribir("resultados_todas.tex", "\n".join(bloques))
     # --- comparación entre ejecuciones ---
     filas = []
@@ -1242,7 +1242,7 @@ def generar_informe():
         if estable != "Estable":
             intermitentes.append(t["id"])
         filas.append([tx(t["id"]), tx(t["nombre"])] + [estado_tex(e) for e in ests] + [tx(estable)])
-    escribir("comparacion.tex", lt([0.6, 3.0] + [1.3] * len(etiquetas) + [1.4],
+    escribir("comparacion.tex", lt([0.9, 3.0] + [1.3] * len(etiquetas) + [1.4],
              ["Prueba", "Nombre"] + [f"RUN-{r}" for r in etiquetas] + ["Consistencia"], filas))
     # --- consolidado (versión final) ---
     cons = {}
@@ -1308,7 +1308,7 @@ def generar_informe():
         filas.append([tx(", ".join(t["req"])), tx(t["flujo"]), tx(f["pantalla"]), tx(f["rol"]), tx(f["serv"]), tx(t["ca_id"]),
                       tx(t["id"]), tx(", ".join(runs_txt)), tx(", ".join(evs) or "—"), estado_tex(cons[t["id"]]),
                       tx("; ".join(sorted({concl_req(r) for r in t["req"]})))])
-    escribir("trazabilidad.tex", lt([0.8, 0.6, 2.2, 1.2, 2.2, 0.8, 0.7, 1.2, 1.5, 1.1, 1.7],
+    escribir("trazabilidad.tex", lt([0.8, 0.6, 1.85, 1.2, 1.9, 0.95, 0.9, 1.2, 2.2, 1.1, 1.6],
              ["Req.", "Flujo", "Pantalla", "Rol", "Servicio / integración", "Criterio", "Prueba", "Ejecución", "Evidencia",
               "Resultado", "Conclusión"], filas, ancho=25.0, size=r"\scriptsize"))
     # --- matriz de conclusiones ---
@@ -1331,16 +1331,18 @@ def generar_informe():
         filas.append([tx(f"E-{r}-consola"), tx(f"RUN-{r}"), tx("todas"), tx(f"evidencias/RUN_{r}/consola.txt"),
                       tx("salida de la suite y registro de restauración")])
     for tid, m in sorted(manual.items()):
-        if m.get("evidencia"):
-            filas.append([tx(m["evidencia"]), tx("Manual"), tx(tid), tx("evidencias/capturas/"), tx("evidencia manual")])
-    escribir("indice_evidencias.tex", lt([1.6, 1.0, 0.8, 4.2, 3.0], ["ID", "Ejecución", "Prueba", "Ubicación", "Contenido"], filas))
+        archivos = [a.strip() for a in (m.get("evidencia") or "").split(";") if a.strip()]
+        for n, a in enumerate(archivos, 1):
+            filas.append([tx(f"E-M-{tid}-{n}"), tx("Manual"), tx(tid), tx(f"evidencias/capturas/{a}"),
+                          tx("captura de pantalla (prueba manual)")])
+    escribir("indice_evidencias.tex", lt([1.5, 1.25, 0.9, 4.6, 2.45], ["ID", "Ejecución", "Prueba", "Ubicación", "Contenido"], filas))
     # --- resultados manuales detallados ---
     filas = []
     for tid, m in sorted(manual.items()):
-        filas.append([tx(tid), tx(META[tid]["nombre"]), estado_tex(m["estado"]), tx(m.get("observado", "")), tx(m.get("navegador", "")),
-                      tx(m.get("viewport", "")), tx(m.get("ejecutor", "")), tx(m.get("fecha", ""))])
-    escribir("manuales_resultados.tex", lt([0.6, 2.0, 1.2, 4.0, 1.3, 1.3, 1.1, 1.4],
-             ["Prueba", "Nombre", "Estado", "Observado", "Navegador", "Viewport", "Ejecutor", "Fecha/hora"], filas))
+        cond = "; ".join(x for x in (m.get("navegador", ""), m.get("viewport", ""), m.get("ejecutor", ""), m.get("fecha", "")) if x)
+        filas.append([tx(tid), tx(META[tid]["nombre"]), estado_tex(m["estado"]), tx(m.get("observado", "")), tx(cond)])
+    escribir("manuales_resultados.tex", lt([1.2, 2.3, 1.7, 6.4, 3.0],
+             ["Prueba", "Nombre", "Estado", "Observado", "Navegador; viewport; ejecutor; fecha y hora"], filas))
     # --- entorno de la ejecución final ---
     d = runs[final]
     pk = ", ".join(f"{k} {v}" for k, v in d["paquetes"].items())
@@ -1360,7 +1362,7 @@ def generar_informe():
     except Exception:
         lineas = []
     if lineas:
-        escribir("bitacora_git.tex", lt([1.0, 2.6, 2.0, 7.0], ["Commit", "Fecha", "Autor", "Mensaje"],
+        escribir("bitacora_git.tex", lt([1.2, 2.6, 2.0, 6.8], ["Commit", "Fecha", "Autor", "Mensaje"],
                  [[tx(x) for x in l] for l in lineas]))
     else:
         escribir("bitacora_git.tex", r"\pendiente{No se encontró un repositorio Git en esta carpeta; adjunte el historial de cambios o ejecute la suite dentro del repositorio.}" + "\n")

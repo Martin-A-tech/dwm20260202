@@ -1,6 +1,6 @@
 \subsubsection*{Ejecución RUN-A (commit c65131b)}
 \footnotesize
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.74cm}|>{\raggedright\arraybackslash}p{3.23cm}|>{\raggedright\arraybackslash}p{1.61cm}|>{\raggedright\arraybackslash}p{6.95cm}|>{\raggedright\arraybackslash}p{2.36cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.17cm}|>{\raggedright\arraybackslash}p{3.24cm}|>{\raggedright\arraybackslash}p{1.68cm}|>{\raggedright\arraybackslash}p{7.00cm}|>{\raggedright\arraybackslash}p{1.81cm}|}
 \hline
 \textbf{Prueba} & \textbf{Nombre} & \textbf{Estado} & \textbf{Resultado observado} & \textbf{Evidencia} \\ \hline
 \endhead
@@ -9,7 +9,7 @@ P02 & Login válido (operador y cliente) & \textcolor{green!45!black}{\textbf{Ap
 P03 & Login inválido & \textcolor{green!45!black}{\textbf{Aprobada}} & 401 en ambos casos con el mismo mensaje & E-A-P03 \\ \hline
 P04 & Operación protegida sin sesión válida & \textcolor{green!45!black}{\textbf{Aprobada}} & sin token, y con token inventado: 401 en las tres solicitudes & E-A-P04 \\ \hline
 P05 & Revocación de token por logout & \textcolor{green!45!black}{\textbf{Aprobada}} & 200 antes del logout; 401 con el token revocado; segundo logout 401 & E-A-P05 \\ \hline
-P06 & Cliente no administra el catálogo & \textcolor{green!45!black}{\textbf{Aprobada}} & 403 en POST/PUT/DELETE; producto de referencia idéntico antes y después & E-A-P06 \\ \hline
+P06 & Cliente no administra el catálogo & \textcolor{green!45!black}{\textbf{Aprobada}} & 403 en POST/\allowbreak{}PUT/\allowbreak{}DELETE; producto de referencia idéntico antes y después & E-A-P06 \\ \hline
 P07 & Operador crea y elimina producto & \textcolor{green!45!black}{\textbf{Aprobada}} & creado (201), visible; eliminado (204), ausente & E-A-P07 \\ \hline
 P08 & Pedido válido con reserva de stock & \textcolor{green!45!black}{\textbf{Aprobada}} & pedido 6b18ae393fc965450d520412 pendiente, total 1200; stock 60 -> 59; lectura posterior coincide & E-A-P08 \\ \hline
 P09 & Precios alterados desde el cliente & \textcolor{green!45!black}{\textbf{Aprobada}} & (a) total=1 rechazado (400); (b) aceptado con precio persistido 1200 = catálogo; (c) pedido vacío 400 & E-A-P09 \\ \hline
@@ -18,7 +18,7 @@ P11 & Stock insuficiente con reversión del lote & \textcolor{green!45!black}{\t
 P12 & Pedido a nombre de otro usuario & \textcolor{green!45!black}{\textbf{Aprobada}} & 403; el stock no cambió & E-A-P12 \\ \hline
 P13 & Lectura de pedidos propios y ajenos (REST) & \textcolor{green!45!black}{\textbf{Aprobada}} & titular 200 (46 pedidos); cliente 2 recibe 403 sin datos & E-A-P13 \\ \hline
 P14 & Pago exitoso & \textcolor{green!45!black}{\textbf{Aprobada}} & pago aprobado; pedido 6b18ae393fc965450d520417 en estado pagado; stock sin cambios (54) & E-A-P14 \\ \hline
-P15 & Pago con datos alterados & \textcolor{green!45!black}{\textbf{Aprobada}} & (a) monto=1 rechazado y pedido sigue pendiente; (b) order\_id inválido rechazado (400) & E-A-P15 \\ \hline
+P15 & Pago con datos alterados & \textcolor{green!45!black}{\textbf{Aprobada}} & (a) monto=1 rechazado y pedido sigue pendiente; (b) order\_\allowbreak{}id inválido rechazado (400) & E-A-P15 \\ \hline
 P16 & Pago rechazado y compensación de stock & \textcolor{green!45!black}{\textbf{Aprobada}} & 400; stock 53 -> 52 (reserva) -> 53 (compensación); pedido rechazado & E-A-P16 \\ \hline
 P17 & Reintento de pago sin efectos duplicados & \textcolor{green!45!black}{\textbf{Aprobada}} & (A) segundo pago 409, stock estable; (B) reintento tras rechazo 409, stock sin segunda restitución & E-A-P17 \\ \hline
 P18 & Pago de pedido ajeno & \textcolor{green!45!black}{\textbf{Aprobada}} & 403; el pedido del cliente 1 sigue pendiente & E-A-P18 \\ \hline
@@ -35,7 +35,7 @@ P33 & Alta de cuenta unificada (Auth + Clients) & \textcolor{green!45!black}{\te
 
 \subsubsection*{Ejecución RUN-B (commit c65131b)}
 \footnotesize
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.74cm}|>{\raggedright\arraybackslash}p{3.23cm}|>{\raggedright\arraybackslash}p{1.61cm}|>{\raggedright\arraybackslash}p{6.95cm}|>{\raggedright\arraybackslash}p{2.36cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.17cm}|>{\raggedright\arraybackslash}p{3.24cm}|>{\raggedright\arraybackslash}p{1.68cm}|>{\raggedright\arraybackslash}p{7.00cm}|>{\raggedright\arraybackslash}p{1.81cm}|}
 \hline
 \textbf{Prueba} & \textbf{Nombre} & \textbf{Estado} & \textbf{Resultado observado} & \textbf{Evidencia} \\ \hline
 \endhead
@@ -44,7 +44,7 @@ P02 & Login válido (operador y cliente) & \textcolor{green!45!black}{\textbf{Ap
 P03 & Login inválido & \textcolor{green!45!black}{\textbf{Aprobada}} & 401 en ambos casos con el mismo mensaje & E-B-P03 \\ \hline
 P04 & Operación protegida sin sesión válida & \textcolor{green!45!black}{\textbf{Aprobada}} & sin token, y con token inventado: 401 en las tres solicitudes & E-B-P04 \\ \hline
 P05 & Revocación de token por logout & \textcolor{green!45!black}{\textbf{Aprobada}} & 200 antes del logout; 401 con el token revocado; segundo logout 401 & E-B-P05 \\ \hline
-P06 & Cliente no administra el catálogo & \textcolor{green!45!black}{\textbf{Aprobada}} & 403 en POST/PUT/DELETE; producto de referencia idéntico antes y después & E-B-P06 \\ \hline
+P06 & Cliente no administra el catálogo & \textcolor{green!45!black}{\textbf{Aprobada}} & 403 en POST/\allowbreak{}PUT/\allowbreak{}DELETE; producto de referencia idéntico antes y después & E-B-P06 \\ \hline
 P07 & Operador crea y elimina producto & \textcolor{green!45!black}{\textbf{Aprobada}} & creado (201), visible; eliminado (204), ausente & E-B-P07 \\ \hline
 P08 & Pedido válido con reserva de stock & \textcolor{green!45!black}{\textbf{Aprobada}} & pedido 6b18ae693fc965450d520420 pendiente, total 1200; stock 60 -> 59; lectura posterior coincide & E-B-P08 \\ \hline
 P09 & Precios alterados desde el cliente & \textcolor{green!45!black}{\textbf{Aprobada}} & (a) total=1 rechazado (400); (b) aceptado con precio persistido 1200 = catálogo; (c) pedido vacío 400 & E-B-P09 \\ \hline
@@ -53,7 +53,7 @@ P11 & Stock insuficiente con reversión del lote & \textcolor{green!45!black}{\t
 P12 & Pedido a nombre de otro usuario & \textcolor{green!45!black}{\textbf{Aprobada}} & 403; el stock no cambió & E-B-P12 \\ \hline
 P13 & Lectura de pedidos propios y ajenos (REST) & \textcolor{green!45!black}{\textbf{Aprobada}} & titular 200 (59 pedidos); cliente 2 recibe 403 sin datos & E-B-P13 \\ \hline
 P14 & Pago exitoso & \textcolor{green!45!black}{\textbf{Aprobada}} & pago aprobado; pedido 6b18ae693fc965450d520425 en estado pagado; stock sin cambios (54) & E-B-P14 \\ \hline
-P15 & Pago con datos alterados & \textcolor{green!45!black}{\textbf{Aprobada}} & (a) monto=1 rechazado y pedido sigue pendiente; (b) order\_id inválido rechazado (400) & E-B-P15 \\ \hline
+P15 & Pago con datos alterados & \textcolor{green!45!black}{\textbf{Aprobada}} & (a) monto=1 rechazado y pedido sigue pendiente; (b) order\_\allowbreak{}id inválido rechazado (400) & E-B-P15 \\ \hline
 P16 & Pago rechazado y compensación de stock & \textcolor{green!45!black}{\textbf{Aprobada}} & 400; stock 53 -> 52 (reserva) -> 53 (compensación); pedido rechazado & E-B-P16 \\ \hline
 P17 & Reintento de pago sin efectos duplicados & \textcolor{green!45!black}{\textbf{Aprobada}} & (A) segundo pago 409, stock estable; (B) reintento tras rechazo 409, stock sin segunda restitución & E-B-P17 \\ \hline
 P18 & Pago de pedido ajeno & \textcolor{green!45!black}{\textbf{Aprobada}} & 403; el pedido del cliente 1 sigue pendiente & E-B-P18 \\ \hline
