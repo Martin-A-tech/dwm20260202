@@ -1,0 +1,56 @@
+{
+  "run": "A",
+  "prueba": "P13",
+  "nombre": "Lectura de pedidos propios y ajenos (REST)",
+  "criterio": "CA13",
+  "esperado": "200 con lista para el titular; 403 para el cliente 2 sin datos de pedidos en el cuerpo.",
+  "observado": "titular 200 (46 pedidos); cliente 2 recibe 403 sin datos",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:17-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P13-1",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "A-p13-8dc3be7701"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 28,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"A-p13-8dc3be7701\", \"id\": \"6b18ae393fc965450d520416\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-A-P13-2",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 17,
+      "respuesta": "[{\"id\": \"6b1765cbd547fefede4d2bae\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2baf\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2bb0\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb2\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb3\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pagado\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb4\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2f... [recortado, 9610 caracteres]"
+    },
+    {
+      "id": "E-A-P13-3",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 403,
+      "ms": 8,
+      "respuesta": "{\"detail\": \"No tienes permiso para ver estos pedidos\"}"
+    }
+  ]
+}

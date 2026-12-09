@@ -1,0 +1,67 @@
+{
+  "run": "A",
+  "prueba": "P20",
+  "nombre": "GraphQL: recurso ajeno",
+  "criterio": "CA20",
+  "esperado": "Respuesta con errors (permiso) y sin datos del pedido.",
+  "observado": "ambas consultas devuelven error de permisos sin datos del pedido ajeno",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:18-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P20-1",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "A-p20-2a900ffa5a"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 43,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"A-p20-2a900ffa5a\", \"id\": \"6b18ae3a3fc965450d52041e\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-A-P20-2",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/graphql",
+      "cuerpo_enviado": {
+        "query": "query($id:String!,$e:String!){ getPedidoConDetalles(id:$id,email:$e){ id estado total items{ id nombre precio } productos_detallados{ id nombre stock } } }",
+        "variables": {
+          "id": "6b18ae3a3fc965450d52041e",
+          "e": "cliente1.e3@example.cl"
+        }
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 16,
+      "respuesta": "{\"errors\": [{\"message\": \"No tienes permiso para consultar este pedido\", \"locations\": [{\"line\": 1, \"column\": 32}], \"path\": [\"getPedidoConDetalles\"], \"extensions\": {\"code\": \"INTERNAL_SERVER_ERROR\", \"exception\": {\"stacktrace\": [\"Error: No tienes permiso para consultar este pedido\", \"    at autorizar (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/server.js:55:11)\", \"    at Object.getPedidoConDetalles (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/server.js:81:7)\", \"    at field.resolve (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/apollo-server-core/dist/utils/schemaInstrumentation.js:56:26)\", \"    at resolveField (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:476:18)\", \"    at executeFields (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:294:20)\", \"    at executeOperation (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:237:122)\", \"    at executeImpl (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:116:14)\", \"    at execute (/opt/lampp/htdocs/dwm20260202/B... [recortado, 1606 caracteres]"
+    },
+    {
+      "id": "E-A-P20-3",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/graphql",
+      "cuerpo_enviado": {
+        "query": "query($e:String!){ getPedidosCliente(email:$e){ id estado total } }",
+        "variables": {
+          "e": "cliente1.e3@example.cl"
+        }
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 16,
+      "respuesta": "{\"errors\": [{\"message\": \"No tienes permiso para ver los pedidos de este usuario\", \"locations\": [{\"line\": 1, \"column\": 20}], \"path\": [\"getPedidosCliente\"], \"extensions\": {\"code\": \"INTERNAL_SERVER_ERROR\", \"exception\": {\"stacktrace\": [\"Error: No tienes permiso para ver los pedidos de este usuario\", \"    at autorizar (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/server.js:55:11)\", \"    at Object.getPedidosCliente (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/server.js:77:7)\", \"    at field.resolve (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/apollo-server-core/dist/utils/schemaInstrumentation.js:56:26)\", \"    at resolveField (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:476:18)\", \"    at executeFields (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:294:20)\", \"    at executeOperation (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:237:122)\", \"    at executeImpl (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/execution/execute.js:116:14)\", \"    at execute (/opt/lampp/htdocs... [recortado, 1617 caracteres]"
+    }
+  ]
+}

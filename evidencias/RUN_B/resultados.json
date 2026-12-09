@@ -1,0 +1,216 @@
+{
+  "run": "B",
+  "inicio": "2026-12-08T22:27:04-03:00",
+  "fin": "2026-12-08T22:27:06-03:00",
+  "protocolo": "1.1",
+  "restauracion": [
+    "Pan Amasado Tradicional: stock restaurado a 50 (HTTP 200)",
+    "Pan de Masa Madre: stock restaurado a 20 (HTTP 200)",
+    "Torta Tres Leches: stock restaurado a 10 (HTTP 200)",
+    "Facturas Surtidas: stock restaurado a 30 (HTTP 200)",
+    "Empanada de Pino: stock restaurado a 40 (HTTP 200)",
+    "Pan Integral y Semillas: stock restaurado a 25 (HTTP 200)",
+    "Berlín de Crema: stock restaurado a 60 (HTTP 200)",
+    "Croissant Francés: stock restaurado a 35 (HTTP 200)"
+  ],
+  "tests": {
+    "P01": {
+      "estado": "aprobada",
+      "observado": "8 productos con id, nombre, precio, stock e img; sin credenciales",
+      "evidencia": "evidencias/RUN_B/P01.json",
+      "solicitudes": 1,
+      "hora": "2026-12-08T22:27:04-03:00"
+    },
+    "P02": {
+      "estado": "aprobada",
+      "observado": "operador y cliente obtienen token bearer, expiración y rol; sin credenciales en la respuesta",
+      "evidencia": "evidencias/RUN_B/P02.json",
+      "solicitudes": 2,
+      "hora": "2026-12-08T22:27:04-03:00"
+    },
+    "P03": {
+      "estado": "aprobada",
+      "observado": "401 en ambos casos con el mismo mensaje",
+      "evidencia": "evidencias/RUN_B/P03.json",
+      "solicitudes": 2,
+      "hora": "2026-12-08T22:27:04-03:00"
+    },
+    "P04": {
+      "estado": "aprobada",
+      "observado": "sin token, y con token inventado: 401 en las tres solicitudes",
+      "evidencia": "evidencias/RUN_B/P04.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:04-03:00"
+    },
+    "P05": {
+      "estado": "aprobada",
+      "observado": "200 antes del logout; 401 con el token revocado; segundo logout 401",
+      "evidencia": "evidencias/RUN_B/P05.json",
+      "solicitudes": 5,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P06": {
+      "estado": "aprobada",
+      "observado": "403 en POST/PUT/DELETE; producto de referencia idéntico antes y después",
+      "evidencia": "evidencias/RUN_B/P06.json",
+      "solicitudes": 5,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P07": {
+      "estado": "aprobada",
+      "observado": "creado (201), visible; eliminado (204), ausente",
+      "evidencia": "evidencias/RUN_B/P07.json",
+      "solicitudes": 4,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P08": {
+      "estado": "aprobada",
+      "observado": "pedido 6b18ae693fc965450d520420 pendiente, total 1200; stock 60 -> 59; lectura posterior coincide",
+      "evidencia": "evidencias/RUN_B/P08.json",
+      "solicitudes": 4,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P09": {
+      "estado": "aprobada",
+      "observado": "(a) total=1 rechazado (400); (b) aceptado con precio persistido 1200 = catálogo; (c) pedido vacío 400",
+      "evidencia": "evidencias/RUN_B/P09.json",
+      "solicitudes": 6,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P10": {
+      "estado": "aprobada",
+      "observado": "mismo pedido 6b18ae693fc965450d520422 en ambos envíos; stock 58 -> 57; el cliente 2 obtiene un pedido propio distinto",
+      "evidencia": "evidencias/RUN_B/P10.json",
+      "solicitudes": 5,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P11": {
+      "estado": "aprobada",
+      "observado": "400 por stock insuficiente; stock del producto temporal sigue en 1",
+      "evidencia": "evidencias/RUN_B/P11.json",
+      "solicitudes": 4,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P12": {
+      "estado": "aprobada",
+      "observado": "403; el stock no cambió",
+      "evidencia": "evidencias/RUN_B/P12.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P13": {
+      "estado": "aprobada",
+      "observado": "titular 200 (59 pedidos); cliente 2 recibe 403 sin datos",
+      "evidencia": "evidencias/RUN_B/P13.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P14": {
+      "estado": "aprobada",
+      "observado": "pago aprobado; pedido 6b18ae693fc965450d520425 en estado pagado; stock sin cambios (54)",
+      "evidencia": "evidencias/RUN_B/P14.json",
+      "solicitudes": 5,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P15": {
+      "estado": "aprobada",
+      "observado": "(a) monto=1 rechazado y pedido sigue pendiente; (b) order_id inválido rechazado (400)",
+      "evidencia": "evidencias/RUN_B/P15.json",
+      "solicitudes": 4,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P16": {
+      "estado": "aprobada",
+      "observado": "400; stock 53 -> 52 (reserva) -> 53 (compensación); pedido rechazado",
+      "evidencia": "evidencias/RUN_B/P16.json",
+      "solicitudes": 6,
+      "hora": "2026-12-08T22:27:05-03:00"
+    },
+    "P17": {
+      "estado": "aprobada",
+      "observado": "(A) segundo pago 409, stock estable; (B) reintento tras rechazo 409, stock sin segunda restitución",
+      "evidencia": "evidencias/RUN_B/P17.json",
+      "solicitudes": 10,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P18": {
+      "estado": "aprobada",
+      "observado": "403; el pedido del cliente 1 sigue pendiente",
+      "evidencia": "evidencias/RUN_B/P18.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P19": {
+      "estado": "aprobada",
+      "observado": "pedido 6b18ae6a3fc965450d52042b con 1 producto(s) detallado(s) desde Inventory; figura en la lista",
+      "evidencia": "evidencias/RUN_B/P19.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P20": {
+      "estado": "aprobada",
+      "observado": "ambas consultas devuelven error de permisos sin datos del pedido ajeno",
+      "evidencia": "evidencias/RUN_B/P20.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P21": {
+      "estado": "aprobada",
+      "observado": "los 6 servicios privados devuelven 403 sin secreto y con secreto incorrecto (12 solicitudes)",
+      "evidencia": "evidencias/RUN_B/P21.json",
+      "solicitudes": 12,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P22": {
+      "estado": "aprobada",
+      "observado": "perfil creado o preexistente; titular 200 sin password; cuenta ajena 403",
+      "evidencia": "evidencias/RUN_B/P22.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P23": {
+      "estado": "aprobada",
+      "observado": "consulta de profundidad 8 rechazada por el límite configurado; sin datos",
+      "evidencia": "evidencias/RUN_B/P23.json",
+      "solicitudes": 1,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P24": {
+      "estado": "aprobada",
+      "observado": "el operador ve el pedido 6b18ae6a3fc965450d52042d del cliente 1 por REST y GraphQL",
+      "evidencia": "evidencias/RUN_B/P24.json",
+      "solicitudes": 3,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P32": {
+      "estado": "aprobada",
+      "observado": "(a) mensaje válido 201; (b) inválido rechazado; (c) sin sesión 401; (d) cliente 403 sin datos; (e) el operador lo lee",
+      "evidencia": "evidencias/RUN_B/P32.json",
+      "solicitudes": 5,
+      "hora": "2026-12-08T22:27:06-03:00"
+    },
+    "P33": {
+      "estado": "aprobada",
+      "observado": "(a) alta 201; (b) login con rol cliente; (c) perfil propio 200 y ajeno 403; (d) repetida 400; (e) correo reservado 403; (f) clave corta 400",
+      "evidencia": "evidencias/RUN_B/P33.json",
+      "solicitudes": 7,
+      "hora": "2026-12-08T22:27:06-03:00"
+    }
+  },
+  "sistema": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+  "python": "3.14.10",
+  "paquetes": {
+    "fastapi": "0.162.2",
+    "uvicorn": "0.54.0",
+    "motor": "3.7.1",
+    "pymongo": "4.19.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.14.3"
+  },
+  "node": "v26.13.1",
+  "mongo": "db version v8.3.9",
+  "commit": "c65131b",
+  "git_estado": "con cambios sin commitear",
+  "host": "archlinux",
+  "ejecutor": "Martin Araneda"
+}

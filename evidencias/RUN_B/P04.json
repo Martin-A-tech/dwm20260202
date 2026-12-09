@@ -1,0 +1,59 @@
+{
+  "run": "B",
+  "prueba": "P04",
+  "nombre": "Operación protegida sin sesión válida",
+  "criterio": "CA04",
+  "esperado": "HTTP 401 en las tres solicitudes; no se crea pedido ni pago.",
+  "observado": "sin token, y con token inventado: 401 en las tres solicitudes",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:27:04-03:00",
+  "solicitudes": [
+    {
+      "id": "E-B-P04-1",
+      "hora": "2026-12-08T22:27:04-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "B-p04-d9bc818edd"
+      },
+      "auth": null,
+      "estado_http": 401,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Token requerido\"}"
+    },
+    {
+      "id": "E-B-P04-2",
+      "hora": "2026-12-08T22:27:04-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 401,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Token requerido\"}"
+    },
+    {
+      "id": "E-B-P04-3",
+      "hora": "2026-12-08T22:27:04-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/payments",
+      "cuerpo_enviado": {
+        "order_id": "000000000000000000000000",
+        "monto": 1
+      },
+      "auth": "Bearer ***",
+      "estado_http": 401,
+      "ms": 10,
+      "respuesta": "{\"detail\": \"Token inválido o expirado\"}"
+    }
+  ]
+}

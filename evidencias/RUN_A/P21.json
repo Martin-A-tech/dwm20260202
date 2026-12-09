@@ -1,0 +1,158 @@
+{
+  "run": "A",
+  "prueba": "P21",
+  "nombre": "Acceso directo a servicios privados",
+  "criterio": "CA21",
+  "esperado": "HTTP 403 en las 12 solicitudes.",
+  "observado": "los 6 servicios privados devuelven 403 sin secreto y con secreto incorrecto (12 solicitudes)",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:18-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P21-1",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:9200/products",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada desde Gateway\"}"
+    },
+    {
+      "id": "E-A-P21-2",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:9200/products",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada desde Gateway\"}"
+    },
+    {
+      "id": "E-A-P21-3",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:9400/orders/alguien@example.cl",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada\"}"
+    },
+    {
+      "id": "E-A-P21-4",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:9400/orders/alguien@example.cl",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada\"}"
+    },
+    {
+      "id": "E-A-P21-5",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:9300/clients/alguien@example.cl",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada\"}"
+    },
+    {
+      "id": "E-A-P21-6",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:9300/clients/alguien@example.cl",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada\"}"
+    },
+    {
+      "id": "E-A-P21-7",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:9500/payments",
+      "cuerpo_enviado": {
+        "order_id": "000000000000000000000000",
+        "monto": 1
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada\"}"
+    },
+    {
+      "id": "E-A-P21-8",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:9500/payments",
+      "cuerpo_enviado": {
+        "order_id": "000000000000000000000000",
+        "monto": 1
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Solicitud no autorizada\"}"
+    },
+    {
+      "id": "E-A-P21-9",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8090/graphql",
+      "cuerpo_enviado": {
+        "query": "{ getProductos { id } }"
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"error\": \"Acceso directo denegado. Se requiere X-Gateway-Secret.\"}"
+    },
+    {
+      "id": "E-A-P21-10",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8090/graphql",
+      "cuerpo_enviado": {
+        "query": "{ getProductos { id } }"
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"error\": \"Acceso directo denegado. Se requiere X-Gateway-Secret.\"}"
+    },
+    {
+      "id": "E-A-P21-11",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8100/introspect",
+      "cuerpo_enviado": {
+        "token": "***"
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Gateway no autorizado\"}"
+    },
+    {
+      "id": "E-A-P21-12",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8100/introspect",
+      "cuerpo_enviado": {
+        "token": "***"
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Gateway no autorizado\"}"
+    }
+  ]
+}

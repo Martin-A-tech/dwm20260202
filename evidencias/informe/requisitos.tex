@@ -1,0 +1,24 @@
+\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.24cm}|>{\raggedright\arraybackslash}p{5.66cm}|>{\raggedright\arraybackslash}p{8.84cm}|}
+\hline
+\textbf{ID} & \textbf{Requisito} & \textbf{Afirmación a sustentar} \\ \hline
+\endhead
+R01 & Catálogo público con precio y stock & El catálogo se consulta sin sesión y devuelve datos coherentes. \\ \hline
+R02 & Autenticación con sesión por token & Solo credenciales válidas producen sesión; credenciales inválidas y operaciones sin token se rechazan. \\ \hline
+R03 & Cierre y revocación de sesión & Un token cerrado deja de ser válido (401) y un segundo cierre se rechaza. \\ \hline
+R04 & Pedido con reserva de stock & Un pedido válido descuenta stock y queda persistido; un lote sin stock se revierte completo. \\ \hline
+R05 & Precios calculados y validados en el servidor & El servidor no acepta totales ni precios de ítem manipulados por el navegador. \\ \hline
+R06 & Idempotencia ante reintentos de pedido & Repetir la misma idempotency\_key no duplica pedido ni descuento de stock. \\ \hline
+R07 & Pago con validación de monto, propiedad y estado & El pago exige monto igual al total, pedido propio y en estado pendiente; el pedido pasa a pagado. \\ \hline
+R08 & Compensación de stock ante pago rechazado & Un pago rechazado devuelve el stock una sola vez y marca el pedido como rechazado. \\ \hline
+R09 & Aislamiento por propiedad en pedidos (REST y GraphQL) & Un cliente solo ve y opera sus pedidos; el acceso ajeno se rechaza sin revelar datos. \\ \hline
+R10 & Administración del catálogo restringida a operador & Solo el operador crea, modifica o elimina productos; el cliente recibe 403 sin efecto. \\ \hline
+R11 & Servicios privados no accesibles sin credencial de servicio & Cada servicio privado rechaza con 403 las llamadas directas sin secreto o con secreto incorrecto. \\ \hline
+R12 & Degradación controlada ante dependencias caídas & Con una dependencia detenida el usuario recibe un error comprensible y el sistema se recupera al reiniciarla. \\ \hline
+R13 & Interfaz responsiva integrada con las APIs reales & Los recorridos de compra y de consulta de pedidos funcionan en escritorio y móvil con el mismo backend. \\ \hline
+R14 & Perfil de cliente protegido (Clients) & El titular consulta su perfil sin contraseña; otra cuenta recibe 403. \\ \hline
+R15 & Formulario de contacto con mensajería & Un mensaje válido enviado desde el formulario queda registrado en el servidor y solo el operador puede leerlo; los mensajes inválidos se rechazan. \\ \hline
+R16 & Límite de profundidad de consultas GraphQL & Una consulta que excede la profundidad máxima configurada (5) se rechaza. \\ \hline
+R17 & Alta de cuenta de usuario integrada (Auth y Clients) & Una única operación de registro crea la cuenta (Auth) y el perfil (Clients); rechaza duplicados, datos inválidos y el correo reservado del operador. \\ \hline
+\end{longtable}
+\normalsize

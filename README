@@ -96,6 +96,16 @@ curl -s -X POST http://127.0.0.1:8100/register -H "Content-Type: application/jso
 2. Abre el navegador en `http://localhost/dwm20260202/Frontend/index.html`.
 3. Inicia sesión desde el enlace "Iniciar Sesión" del pie de página.
 
+Pantallas del frontend (carpeta `Frontend/`):
+| Página | Uso |
+|---|---|
+| `index.html`, `carta.html` | Catálogo (API real) e inicio de sesión (pie de página) |
+| `carrito.html` | Compra: crea el pedido y procesa el pago |
+| `pedidos.html` | Mis Pedidos (GraphQL: Orders + Inventory) |
+| `contacto.html` | Formulario de contacto (se guarda en el servidor) |
+| `registro.html` | Crear cuenta de cliente (cuenta + perfil) |
+| `admin.html` | Administración de productos y mensajes (solo operador) |
+
 ---
 
 ## 🛑 Apagar los servicios
@@ -109,7 +119,7 @@ for d in inventory orders payments clients auth; do mongosh --quiet dulce_hogar_
 ```
 Luego repite el paso 2 (productos) y el paso 5 (cuenta de operador).
 
-## 🧪 Pruebas automatizadas (Evaluación 3)
+## 🧪 Pruebas automatizadas (Evaluación 3: 26 automáticas P01–P24, P32, P33; las manuales P25–P31, P34, P35 se registran aparte)
 Con los servicios corriendo y el entorno virtual activo, desde la carpeta donde está `pruebas_e3.py`:
 ```bash
 export E3_ADMIN_PASS='<clave-admin>' E3_CLIENT_PASS='<clave-de-prueba-clientes>'

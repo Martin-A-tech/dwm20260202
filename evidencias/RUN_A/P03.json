@@ -1,0 +1,40 @@
+{
+  "run": "A",
+  "prueba": "P03",
+  "nombre": "Login inválido",
+  "criterio": "CA03",
+  "esperado": "HTTP 401 en ambos casos con el mismo mensaje (no se enumeran usuarios).",
+  "observado": "401 en ambos casos con el mismo mensaje",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:16-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P03-1",
+      "hora": "2026-12-08T22:26:16-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/login",
+      "cuerpo_enviado": {
+        "username": "cliente1.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 401,
+      "ms": 9,
+      "respuesta": "{\"detail\": \"Credenciales incorrectas\"}"
+    },
+    {
+      "id": "E-A-P03-2",
+      "hora": "2026-12-08T22:26:16-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/login",
+      "cuerpo_enviado": {
+        "username": "no.existe.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 401,
+      "ms": 10,
+      "respuesta": "{\"detail\": \"Credenciales incorrectas\"}"
+    }
+  ]
+}

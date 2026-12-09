@@ -1,0 +1,100 @@
+{
+  "run": "B",
+  "prueba": "P10",
+  "nombre": "Idempotencia de pedido",
+  "criterio": "CA10",
+  "esperado": "Ambos envíos del cliente 1 devuelven 200 con el mismo id y descuentan una sola unidad; el cliente 2 recibe un pedido propio distinto (no el del cliente 1).",
+  "observado": "mismo pedido 6b18ae693fc965450d520422 en ambos envíos; stock 58 -> 57; el cliente 2 obtiene un pedido propio distinto",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:27:05-03:00",
+  "solicitudes": [
+    {
+      "id": "E-B-P10-1",
+      "hora": "2026-12-08T22:27:05-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/products",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 200,
+      "ms": 9,
+      "respuesta": "[{\"nombre\": \"Pan Amasado Tradicional\", \"precio\": 1500, \"img\": \"img/pan_amasado.jpg\", \"stock\": 50, \"id\": \"6b18a3e0f31426e6b9bd7e54\"}, {\"nombre\": \"Pan de Masa Madre\", \"precio\": 3500, \"img\": \"img/PanMasaMadre.jpg\", \"stock\": 20, \"id\": \"6b18a3e0f31426e6b9bd7e55\"}, {\"nombre\": \"Torta Tres Leches\", \"precio\": 12000, \"img\": \"img/Torta3leches.jpg\", \"stock\": 10, \"id\": \"6b18a3e0f31426e6b9bd7e56\"}, {\"nombre\": \"Facturas Surtidas\", \"precio\": 4500, \"img\": \"img/Facturassurtidas.jpg\", \"stock\": 30, \"id\": \"6b18a3e0f31426e6b9bd7e57\"}, {\"nombre\": \"Empanada de Pino\", \"precio\": 2500, \"img\": \"img/Empanada de pino.jpg\", \"stock\": 40, \"id\": \"6b18a3e0f31426e6b9bd7e58\"}, {\"nombre\": \"Pan Integral y Semillas\", \"precio\": 2800, \"img\": \"img/Panintegralysemilla.jpg\", \"stock\": 25, \"id\": \"6b18a3e0f31426e6b9bd7e59\"}, {\"nombre\": \"Berlín de Crema\", \"precio\": 1200, \"img\": \"img/Berlinesdecrema.jpg\", \"stock\": 58, \"id\": \"6b18a3e0f31426e6b9bd7e5a\"}, {\"nombre\": \"Croissant Francés\", \"precio\": 1800, \"img\": \"img/CroissantFrances.jpg\", \"stock\": 35, \"id\": \"6b18a3e0f31426e6b9bd7e5b\"}]"
+    },
+    {
+      "id": "E-B-P10-2",
+      "hora": "2026-12-08T22:27:05-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "B-p10-265d82b01e"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 28,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"B-p10-265d82b01e\", \"id\": \"6b18ae693fc965450d520422\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-B-P10-3",
+      "hora": "2026-12-08T22:27:05-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "B-p10-265d82b01e"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 17,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"B-p10-265d82b01e\", \"id\": \"6b18ae693fc965450d520422\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-B-P10-4",
+      "hora": "2026-12-08T22:27:05-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/products",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 200,
+      "ms": 10,
+      "respuesta": "[{\"nombre\": \"Pan Amasado Tradicional\", \"precio\": 1500, \"img\": \"img/pan_amasado.jpg\", \"stock\": 50, \"id\": \"6b18a3e0f31426e6b9bd7e54\"}, {\"nombre\": \"Pan de Masa Madre\", \"precio\": 3500, \"img\": \"img/PanMasaMadre.jpg\", \"stock\": 20, \"id\": \"6b18a3e0f31426e6b9bd7e55\"}, {\"nombre\": \"Torta Tres Leches\", \"precio\": 12000, \"img\": \"img/Torta3leches.jpg\", \"stock\": 10, \"id\": \"6b18a3e0f31426e6b9bd7e56\"}, {\"nombre\": \"Facturas Surtidas\", \"precio\": 4500, \"img\": \"img/Facturassurtidas.jpg\", \"stock\": 30, \"id\": \"6b18a3e0f31426e6b9bd7e57\"}, {\"nombre\": \"Empanada de Pino\", \"precio\": 2500, \"img\": \"img/Empanada de pino.jpg\", \"stock\": 40, \"id\": \"6b18a3e0f31426e6b9bd7e58\"}, {\"nombre\": \"Pan Integral y Semillas\", \"precio\": 2800, \"img\": \"img/Panintegralysemilla.jpg\", \"stock\": 25, \"id\": \"6b18a3e0f31426e6b9bd7e59\"}, {\"nombre\": \"Berlín de Crema\", \"precio\": 1200, \"img\": \"img/Berlinesdecrema.jpg\", \"stock\": 57, \"id\": \"6b18a3e0f31426e6b9bd7e5a\"}, {\"nombre\": \"Croissant Francés\", \"precio\": 1800, \"img\": \"img/CroissantFrances.jpg\", \"stock\": 35, \"id\": \"6b18a3e0f31426e6b9bd7e5b\"}]"
+    },
+    {
+      "id": "E-B-P10-5",
+      "hora": "2026-12-08T22:27:05-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente2.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "B-p10-265d82b01e"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 26,
+      "respuesta": "{\"cliente_email\": \"cliente2.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"B-p10-265d82b01e\", \"id\": \"6b18ae693fc965450d520423\", \"estado\": \"pendiente\"}"
+    }
+  ]
+}

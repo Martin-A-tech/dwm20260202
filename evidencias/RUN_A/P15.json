@@ -1,0 +1,75 @@
+{
+  "run": "A",
+  "prueba": "P15",
+  "nombre": "Pago con datos alterados",
+  "criterio": "CA15",
+  "esperado": "(a) 400 y el pedido sigue pendiente; (b) 400.",
+  "observado": "(a) monto=1 rechazado y pedido sigue pendiente; (b) order_id inválido rechazado (400)",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:17-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P15-1",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "A-p15-ae6801c691"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 27,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"A-p15-ae6801c691\", \"id\": \"6b18ae393fc965450d520418\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-A-P15-2",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/payments",
+      "cuerpo_enviado": {
+        "order_id": "6b18ae393fc965450d520418",
+        "monto": 1,
+        "tarjeta": "****4241"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 400,
+      "ms": 23,
+      "respuesta": "{\"detail\": \"Monto incorrecto. Total real: 1200\"}"
+    },
+    {
+      "id": "E-A-P15-3",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 17,
+      "respuesta": "[{\"id\": \"6b1765cbd547fefede4d2bae\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2baf\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2bb0\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb2\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb3\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pagado\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb4\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2f... [recortado, 10025 caracteres]"
+    },
+    {
+      "id": "E-A-P15-4",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/payments",
+      "cuerpo_enviado": {
+        "order_id": "no-es-un-id",
+        "monto": 1200,
+        "tarjeta": "****4241"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 400,
+      "ms": 15,
+      "respuesta": "{\"detail\": \"ID de pedido inválido\"}"
+    }
+  ]
+}

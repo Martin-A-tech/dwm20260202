@@ -1,0 +1,74 @@
+{
+  "run": "A",
+  "prueba": "P05",
+  "nombre": "Revocación de token por logout",
+  "criterio": "CA05",
+  "esperado": "Antes del logout 200; después GET 401 y segundo logout 401.",
+  "observado": "200 antes del logout; 401 con el token revocado; segundo logout 401",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:17-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P05-1",
+      "hora": "2026-12-08T22:26:16-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/login",
+      "cuerpo_enviado": {
+        "username": "cliente1.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 200,
+      "ms": 10,
+      "respuesta": "{\"access_token\": \"***\", \"token_type\": \"bearer\", \"expires_in\": 3600, \"rol\": \"cliente\"}"
+    },
+    {
+      "id": "E-A-P05-2",
+      "hora": "2026-12-08T22:26:16-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 20,
+      "respuesta": "[{\"id\": \"6b1765cbd547fefede4d2bae\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2baf\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2bb0\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb2\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb3\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pagado\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb4\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2f... [recortado, 8774 caracteres]"
+    },
+    {
+      "id": "E-A-P05-3",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/logout",
+      "cuerpo_enviado": {
+        "token": "***"
+      },
+      "auth": null,
+      "estado_http": 200,
+      "ms": 9,
+      "respuesta": "{\"message\": \"Sesión cerrada exitosamente\"}"
+    },
+    {
+      "id": "E-A-P05-4",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 401,
+      "ms": 11,
+      "respuesta": "{\"detail\": \"Token inválido o expirado\"}"
+    },
+    {
+      "id": "E-A-P05-5",
+      "hora": "2026-12-08T22:26:17-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/logout",
+      "cuerpo_enviado": {
+        "token": "***"
+      },
+      "auth": null,
+      "estado_http": 401,
+      "ms": 11,
+      "respuesta": "{\"detail\": \"Token inválido o sesión ya cerrada\"}"
+    }
+  ]
+}

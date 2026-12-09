@@ -1,0 +1,35 @@
+P01 Aprobada      Catálogo público sin sesión -> 8 productos con id, nombre, precio, stock e img; sin credenciales
+P02 Aprobada      Login válido (operador y cliente) -> operador y cliente obtienen token bearer, expiración y rol; sin credenciales en la respuesta
+P03 Aprobada      Login inválido -> 401 en ambos casos con el mismo mensaje
+P04 Aprobada      Operación protegida sin sesión válida -> sin token, y con token inventado: 401 en las tres solicitudes
+P05 Aprobada      Revocación de token por logout -> 200 antes del logout; 401 con el token revocado; segundo logout 401
+P06 Aprobada      Cliente no administra el catálogo -> 403 en POST/PUT/DELETE; producto de referencia idéntico antes y después
+P07 Aprobada      Operador crea y elimina producto -> creado (201), visible; eliminado (204), ausente
+P08 Aprobada      Pedido válido con reserva de stock -> pedido 6b18ae693fc965450d520420 pendiente, total 1200; stock 60 -> 59; lectura posterior coincide
+P09 Aprobada      Precios alterados desde el cliente -> (a) total=1 rechazado (400); (b) aceptado con precio persistido 1200 = catálogo; (c) pedido vacío 400
+P10 Aprobada      Idempotencia de pedido -> mismo pedido 6b18ae693fc965450d520422 en ambos envíos; stock 58 -> 57; el cliente 2 obtiene un pedido propio distinto
+P11 Aprobada      Stock insuficiente con reversión del lote -> 400 por stock insuficiente; stock del producto temporal sigue en 1
+P12 Aprobada      Pedido a nombre de otro usuario -> 403; el stock no cambió
+P13 Aprobada      Lectura de pedidos propios y ajenos (REST) -> titular 200 (59 pedidos); cliente 2 recibe 403 sin datos
+P14 Aprobada      Pago exitoso -> pago aprobado; pedido 6b18ae693fc965450d520425 en estado pagado; stock sin cambios (54)
+P15 Aprobada      Pago con datos alterados -> (a) monto=1 rechazado y pedido sigue pendiente; (b) order_id inválido rechazado (400)
+P16 Aprobada      Pago rechazado y compensación de stock -> 400; stock 53 -> 52 (reserva) -> 53 (compensación); pedido rechazado
+P17 Aprobada      Reintento de pago sin efectos duplicados -> (A) segundo pago 409, stock estable; (B) reintento tras rechazo 409, stock sin segunda restitución
+P18 Aprobada      Pago de pedido ajeno -> 403; el pedido del cliente 1 sigue pendiente
+P19 Aprobada      Agregación GraphQL de pedido propio -> pedido 6b18ae6a3fc965450d52042b con 1 producto(s) detallado(s) desde Inventory; figura en la lista
+P20 Aprobada      GraphQL: recurso ajeno -> ambas consultas devuelven error de permisos sin datos del pedido ajeno
+P21 Aprobada      Acceso directo a servicios privados -> los 6 servicios privados devuelven 403 sin secreto y con secreto incorrecto (12 solicitudes)
+P22 Aprobada      Perfil de cliente (Clients) -> perfil creado o preexistente; titular 200 sin password; cuenta ajena 403
+P23 Aprobada      GraphQL: límite de profundidad -> consulta de profundidad 8 rechazada por el límite configurado; sin datos
+P24 Aprobada      Operador consulta pedidos de un cliente -> el operador ve el pedido 6b18ae6a3fc965450d52042d del cliente 1 por REST y GraphQL
+P32 Aprobada      Contacto: envío, validación y lectura por el operador -> (a) mensaje válido 201; (b) inválido rechazado; (c) sin sesión 401; (d) cliente 403 sin datos; (e) el operador lo lee
+P33 Aprobada      Alta de cuenta unificada (Auth + Clients) -> (a) alta 201; (b) login con rol cliente; (c) perfil propio 200 y ajeno 403; (d) repetida 400; (e) correo reservado 403; (f) clave corta 400
+
+Pan Amasado Tradicional: stock restaurado a 50 (HTTP 200)
+Pan de Masa Madre: stock restaurado a 20 (HTTP 200)
+Torta Tres Leches: stock restaurado a 10 (HTTP 200)
+Facturas Surtidas: stock restaurado a 30 (HTTP 200)
+Empanada de Pino: stock restaurado a 40 (HTTP 200)
+Pan Integral y Semillas: stock restaurado a 25 (HTTP 200)
+Berlín de Crema: stock restaurado a 60 (HTTP 200)
+Croissant Francés: stock restaurado a 35 (HTTP 200)

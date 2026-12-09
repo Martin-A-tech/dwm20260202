@@ -1,0 +1,49 @@
+{
+  "run": "B",
+  "prueba": "P22",
+  "nombre": "Perfil de cliente (Clients)",
+  "criterio": "CA22",
+  "esperado": "Perfil creado (201) o ya existente; el titular lo lee (200) sin password; el cliente 2 recibe 403.",
+  "observado": "perfil creado o preexistente; titular 200 sin password; cuenta ajena 403",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:27:06-03:00",
+  "solicitudes": [
+    {
+      "id": "E-B-P22-1",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/clients",
+      "cuerpo_enviado": {
+        "nombre": "Cliente Uno E3",
+        "email": "cliente1.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 400,
+      "ms": 9,
+      "respuesta": "{\"detail\": \"El correo ya está registrado\"}"
+    },
+    {
+      "id": "E-B-P22-2",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/clients/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 16,
+      "respuesta": "{\"id\": \"6b1765cf5f72c1ccb6270dea\", \"nombre\": \"Cliente Uno E3\", \"email\": \"cliente1.e3@example.cl\"}"
+    },
+    {
+      "id": "E-B-P22-3",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/clients/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 403,
+      "ms": 15,
+      "respuesta": "{\"detail\": \"No tienes permiso para ver este perfil\"}"
+    }
+  ]
+}

@@ -2,4 +2,8 @@ venv/
 node_modules/
 __pycache__/
 logs/
-*.pyc
+*.pycevidencias_para_pdf.zip
+expediente_overleaf.zip
+*.aux
+*.log
+*.out

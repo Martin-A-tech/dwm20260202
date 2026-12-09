@@ -1,0 +1,61 @@
+{
+  "run": "B",
+  "prueba": "P24",
+  "nombre": "Operador consulta pedidos de un cliente",
+  "criterio": "CA24",
+  "esperado": "HTTP 200 con el pedido del cliente 1 en ambas vías.",
+  "observado": "el operador ve el pedido 6b18ae6a3fc965450d52042d del cliente 1 por REST y GraphQL",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:27:06-03:00",
+  "solicitudes": [
+    {
+      "id": "E-B-P24-1",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "B-p24-43fbfd3c20"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 27,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"B-p24-43fbfd3c20\", \"id\": \"6b18ae6a3fc965450d52042d\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-B-P24-2",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/orders/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 18,
+      "respuesta": "[{\"id\": \"6b1765cbd547fefede4d2bae\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2baf\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765ccd547fefede4d2bb0\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb2\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb3\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pagado\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2fc\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}]}, {\"id\": \"6b1765cdd547fefede4d2bb4\", \"cliente_email\": \"cliente1.e3@example.cl\", \"total\": 1200, \"estado\": \"pendiente\", \"items\": [{\"id\": \"6b10ef3103432b16ea73b2f... [recortado, 14196 caracteres]"
+    },
+    {
+      "id": "E-B-P24-3",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/graphql",
+      "cuerpo_enviado": {
+        "query": "query($e:String!){ getPedidosCliente(email:$e){ id estado total } }",
+        "variables": {
+          "e": "cliente1.e3@example.cl"
+        }
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 21,
+      "respuesta": "{\"data\": {\"getPedidosCliente\": [{\"id\": \"6b1765cbd547fefede4d2bae\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765ccd547fefede4d2baf\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765ccd547fefede4d2bb0\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb2\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb3\", \"estado\": \"pagado\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb4\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb5\", \"estado\": \"rechazado\", \"total\": 1200}, {\"id\": \"6b1765ced547fefede4d2bb6\", \"estado\": \"pagado\", \"total\": 1200}, {\"id\": \"6b1765ced547fefede4d2bb7\", \"estado\": \"rechazado\", \"total\": 1200}, {\"id\": \"6b1765cfd547fefede4d2bb8\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cfd547fefede4d2bb9\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cfd547fefede4d2bba\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765d0d547fefede4d2bbb\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1770c2d547fefede4d2bbc\", \"estado\": \"pagado\", \"total\": 12000}, {\"id\": \"6b177184d547fefede4d2bbd\", \"estado\": \"rechazado\", \"total\": 1500}, {\"id\": \"6b1771ead547fefede4d2bbe\", \"estado\": \"pagado\", \"total\": 15... [recortado, 5030 caracteres]"
+    }
+  ]
+}

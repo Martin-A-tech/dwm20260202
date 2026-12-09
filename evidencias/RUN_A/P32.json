@@ -1,0 +1,75 @@
+{
+  "run": "A",
+  "prueba": "P32",
+  "nombre": "Contacto: envío, validación y lectura por el operador",
+  "criterio": "CA32",
+  "esperado": "(a) 201 con id; (b) 400 o 422; (c) 401; (d) 403 sin el contenido del mensaje; (e) 200 y la lista contiene el mensaje de (a).",
+  "observado": "(a) mensaje válido 201; (b) inválido rechazado; (c) sin sesión 401; (d) cliente 403 sin datos; (e) el operador lo lee",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:18-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P32-1",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/contact",
+      "cuerpo_enviado": {
+        "nombre": "Visitante E3",
+        "email": "visitante.e3@example.cl",
+        "mensaje": "Consulta de prueba A-ac8ae1b8: hacen tortas por encargo?"
+      },
+      "auth": null,
+      "estado_http": 201,
+      "ms": 8,
+      "respuesta": "{\"id\": \"6b18ae3a2353a3555c7554b7\", \"estado\": \"recibido\"}"
+    },
+    {
+      "id": "E-A-P32-2",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/contact",
+      "cuerpo_enviado": {
+        "nombre": "A",
+        "email": "no-es-correo",
+        "mensaje": "corto"
+      },
+      "auth": null,
+      "estado_http": 422,
+      "ms": 8,
+      "respuesta": "{\"detail\": [{\"type\": \"string_too_short\", \"loc\": [\"body\", \"nombre\"], \"msg\": \"String should have at least 2 characters\", \"input\": \"A\", \"ctx\": {\"min_length\": 2}}, {\"type\": \"string_pattern_mismatch\", \"loc\": [\"body\", \"email\"], \"msg\": \"String should match pattern '^[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+$'\", \"input\": \"no-es-correo\", \"ctx\": {\"pattern\": \"^[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+$\"}}, {\"type\": \"string_too_short\", \"loc\": [\"body\", \"mensaje\"], \"msg\": \"String should have at least 10 characters\", \"input\": \"corto\", \"ctx\": {\"min_length\": 10}}]}"
+    },
+    {
+      "id": "E-A-P32-3",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/contact",
+      "cuerpo_enviado": null,
+      "auth": null,
+      "estado_http": 401,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Token requerido\"}"
+    },
+    {
+      "id": "E-A-P32-4",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/contact",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 403,
+      "ms": 8,
+      "respuesta": "{\"detail\": \"Se requieren permisos de operador\"}"
+    },
+    {
+      "id": "E-A-P32-5",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/contact",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 15,
+      "respuesta": "[{\"id\": \"6b18ae3a2353a3555c7554b7\", \"nombre\": \"Visitante E3\", \"email\": \"visitante.e3@example.cl\", \"mensaje\": \"Consulta de prueba A-ac8ae1b8: hacen tortas por encargo?\", \"fecha\": \"2026-12-09T01:26:18+00:00\", \"estado\": \"recibido\"}, {\"id\": \"6b18ace02353a3555c7554b5\", \"nombre\": \"Visitante E3\", \"email\": \"visitante.e3@example.cl\", \"mensaje\": \"Consulta de prueba PRE2-eecb6f52: hacen tortas por encargo?\", \"fecha\": \"2026-12-09T01:20:32+00:00\", \"estado\": \"recibido\"}]"
+    }
+  ]
+}

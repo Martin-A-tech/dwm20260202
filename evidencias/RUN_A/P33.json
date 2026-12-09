@@ -1,0 +1,108 @@
+{
+  "run": "A",
+  "prueba": "P33",
+  "nombre": "Alta de cuenta unificada (Auth + Clients)",
+  "criterio": "CA33",
+  "esperado": "(a) 201; (b) 200 con rol cliente; (c) 200 sin password para el titular y 403 para un perfil ajeno; (d) 400; (e) 403; (f) 400.",
+  "observado": "(a) alta 201; (b) login con rol cliente; (c) perfil propio 200 y ajeno 403; (d) repetida 400; (e) correo reservado 403; (f) clave corta 400",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:18-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P33-1",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/register",
+      "cuerpo_enviado": {
+        "nombre": "Cuenta Registro E3",
+        "email": "registro.a.1dee37.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 201,
+      "ms": 12,
+      "respuesta": "{\"email\": \"registro.a.1dee37.e3@example.cl\", \"nombre\": \"Cuenta Registro E3\", \"mensaje\": \"Cuenta creada. Ya puedes iniciar sesión.\"}"
+    },
+    {
+      "id": "E-A-P33-2",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/login",
+      "cuerpo_enviado": {
+        "username": "registro.a.1dee37.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 200,
+      "ms": 9,
+      "respuesta": "{\"access_token\": \"***\", \"token_type\": \"bearer\", \"expires_in\": 3600, \"rol\": \"cliente\"}"
+    },
+    {
+      "id": "E-A-P33-3",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/clients/registro.a.1dee37.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 15,
+      "respuesta": "{\"id\": \"6b18ae3a2353a3555c7554b8\", \"nombre\": \"Cuenta Registro E3\", \"email\": \"registro.a.1dee37.e3@example.cl\"}"
+    },
+    {
+      "id": "E-A-P33-4",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8000/api/clients/cliente1.e3@example.cl",
+      "cuerpo_enviado": null,
+      "auth": "Bearer ***",
+      "estado_http": 403,
+      "ms": 29,
+      "respuesta": "{\"detail\": \"No tienes permiso para ver este perfil\"}"
+    },
+    {
+      "id": "E-A-P33-5",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/register",
+      "cuerpo_enviado": {
+        "nombre": "Cuenta Registro E3",
+        "email": "registro.a.1dee37.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 400,
+      "ms": 8,
+      "respuesta": "{\"detail\": \"El usuario ya existe\"}"
+    },
+    {
+      "id": "E-A-P33-6",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/register",
+      "cuerpo_enviado": {
+        "nombre": "Intruso E3",
+        "email": "admin@dulcehogar.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 403,
+      "ms": 1,
+      "respuesta": "{\"detail\": \"Ese correo está reservado\"}"
+    },
+    {
+      "id": "E-A-P33-7",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/register",
+      "cuerpo_enviado": {
+        "nombre": "Corta E3",
+        "email": "corta.92e99b.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 400,
+      "ms": 6,
+      "respuesta": "{\"detail\": \"La contraseña debe tener entre 6 y 128 caracteres\"}"
+    }
+  ]
+}

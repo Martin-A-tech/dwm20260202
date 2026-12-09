@@ -1,0 +1,350 @@
+\noindent\textbf{P01 --- Catálogo público sin sesión}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P01 --- Catálogo público sin sesión | Flujo F01 | Requisitos R01 | CA01 | Tipo: auto \\ \hline
+Criterio de aceptación & CA01: GET /api/products sin credenciales devuelve 200 con lista no vacía de productos con los campos acordados. \\ \hline
+Precondiciones & Seed cargado; sin sesión. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & GET /api/products sin cabecera Authorization. \\ \hline
+Resultado esperado & HTTP 200; lista no vacía; cada ítem con id, nombre, precio (entero), stock (entero) e img; sin campos de credenciales. \\ \hline
+Verificación & Solicitud y respuesta registradas (E-RUN-P01-1); contraste con la interfaz en P27. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P02 --- Login válido (operador y cliente)}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P02 --- Login válido (operador y cliente) | Flujo F02 | Requisitos R02 | CA02 | Tipo: auto \\ \hline
+Criterio de aceptación & CA02: Login válido devuelve 200, token bearer, expiración positiva y rol correcto, sin credenciales en la respuesta. \\ \hline
+Precondiciones & Cuenta operador y cuenta cliente de prueba existentes. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /api/login con credenciales válidas de cada rol. \\ \hline
+Resultado esperado & HTTP 200; token\_type bearer; access\_token presente (no se guarda); expires\_in > 0; rol operador/cliente; sin password ni hash. \\ \hline
+Verificación & Respuesta registrada con el token enmascarado. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P03 --- Login inválido}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P03 --- Login inválido | Flujo F02 | Requisitos R02 | CA03 | Tipo: auto \\ \hline
+Criterio de aceptación & CA03: Credenciales inválidas o usuario inexistente devuelven 401 con el mismo mensaje. \\ \hline
+Precondiciones & Cuenta cliente de prueba. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /api/login con clave errónea y con usuario inexistente. \\ \hline
+Resultado esperado & HTTP 401 en ambos casos con el mismo mensaje (no se enumeran usuarios). \\ \hline
+Verificación & Respuestas registradas. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P04 --- Operación protegida sin sesión válida}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P04 --- Operación protegida sin sesión válida | Flujo F02 | Requisitos R02 | CA04 | Tipo: auto \\ \hline
+Criterio de aceptación & CA04: Operaciones protegidas sin token o con token inválido devuelven 401. \\ \hline
+Precondiciones & Sin sesión. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (a) POST /api/orders sin token; (b) GET /api/orders/\{email\} sin token; (c) POST /api/payments con token inventado. \\ \hline
+Resultado esperado & HTTP 401 en las tres solicitudes; no se crea pedido ni pago. \\ \hline
+Verificación & Respuestas registradas; ausencia de efectos contrastada con P08. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P05 --- Revocación de token por logout}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P05 --- Revocación de token por logout | Flujo F02 | Requisitos R03 | CA05 | Tipo: auto \\ \hline
+Criterio de aceptación & CA05: Tras cerrar sesión el token deja de ser válido y un segundo cierre se rechaza. \\ \hline
+Precondiciones & Cliente de prueba. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Login; GET /api/orders/\{email\} (200); POST /api/logout con el token; repetir el GET; repetir el logout. \\ \hline
+Resultado esperado & Antes del logout 200; después GET 401 y segundo logout 401. \\ \hline
+Verificación & Secuencia completa registrada en una misma ejecución. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P06 --- Cliente no administra el catálogo}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P06 --- Cliente no administra el catálogo | Flujo F06 | Requisitos R10 | CA06 | Tipo: auto \\ \hline
+Criterio de aceptación & CA06: Un cliente no crea, modifica ni elimina productos (403) y el catálogo queda intacto. \\ \hline
+Precondiciones & Cliente de prueba; producto de referencia. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Con token de cliente: POST /api/products; PUT y DELETE /api/products/\{id\}. \\ \hline
+Resultado esperado & HTTP 403 en las tres; el producto de referencia no cambia. \\ \hline
+Verificación & Catálogo leído antes y después (verificación independiente). \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P07 --- Operador crea y elimina producto}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P07 --- Operador crea y elimina producto | Flujo F06 | Requisitos R10 | CA07 | Tipo: auto \\ \hline
+Criterio de aceptación & CA07: El operador crea (201) y elimina (204) un producto y el catálogo refleja ambos cambios. \\ \hline
+Precondiciones & Cuenta operador. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /api/products (producto temporal); GET catálogo; DELETE; GET catálogo. \\ \hline
+Resultado esperado & 201 y producto presente; 204 y producto ausente. \\ \hline
+Verificación & Lectura posterior del catálogo en ambos extremos. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P08 --- Pedido válido con reserva de stock}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P08 --- Pedido válido con reserva de stock | Flujo F03 | Requisitos R04 | CA08 | Tipo: auto \\ \hline
+Criterio de aceptación & CA08: Un pedido válido responde 200 pendiente, descuenta una unidad y es legible después por su dueño. \\ \hline
+Precondiciones & Cliente 1; stock inicial s0 del producto de referencia. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /api/orders (1 unidad, total correcto, clave única); GET catálogo; GET /api/orders/\{email\}. \\ \hline
+Resultado esperado & HTTP 200; estado pendiente; total igual al precio de catálogo; stock s0-1; el pedido aparece después con el mismo total y estado. \\ \hline
+Verificación & Stock antes y después; lectura posterior independiente de la respuesta. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P09 --- Precios alterados desde el cliente}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P09 --- Precios alterados desde el cliente | Flujo F03 | Requisitos R05 | CA09 | Tipo: auto \\ \hline
+Criterio de aceptación & CA09: Un total alterado o un pedido vacío se rechazan sin variar stock; un precio de ítem alterado se rechaza o se persiste con el precio real. \\ \hline
+Precondiciones & Cliente 1; stock s0. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (a) POST /api/orders con total=1; (b) con precio de ítem=1 y total correcto; (c) pedido sin ítems. \\ \hline
+Resultado esperado & (a) 400 y stock sin cambio; (b) 400, o 200 con el precio persistido igual al del catálogo; (c) 400. \\ \hline
+Verificación & Stock antes y después; lectura posterior del pedido de (b). \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P10 --- Idempotencia de pedido}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P10 --- Idempotencia de pedido | Flujo F03 | Requisitos R06 | CA10 | Tipo: auto \\ \hline
+Criterio de aceptación & CA10: La misma idempotency\_key devuelve el mismo pedido y descuenta stock una sola vez, sin cruzar clientes. \\ \hline
+Precondiciones & Clientes 1 y 2; stock s0. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & El cliente 1 envía dos veces el mismo POST /api/orders con la misma idempotency\_key; luego el cliente 2 usa esa misma clave con su propio correo. \\ \hline
+Resultado esperado & Ambos envíos del cliente 1 devuelven 200 con el mismo id y descuentan una sola unidad; el cliente 2 recibe un pedido propio distinto (no el del cliente 1). \\ \hline
+Verificación & Stock antes y después; ids y correo del pedido comparados. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P11 --- Stock insuficiente con reversión del lote}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P11 --- Stock insuficiente con reversión del lote | Flujo F03 | Requisitos R04 | CA11 | Tipo: auto \\ \hline
+Criterio de aceptación & CA11: Un lote sin stock suficiente se rechaza (400) y el stock queda sin cambios. \\ \hline
+Precondiciones & Operador crea un producto temporal con stock 1. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Cliente 1 pide 2 unidades (2 ítems iguales) del producto temporal; leer stock; eliminar el producto temporal. \\ \hline
+Resultado esperado & HTTP 400 con mensaje de stock insuficiente; el stock sigue en 1 (reversión del lote). \\ \hline
+Verificación & Stock leído tras el rechazo. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P12 --- Pedido a nombre de otro usuario}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P12 --- Pedido a nombre de otro usuario | Flujo F03 | Requisitos R04, R09 | CA12 | Tipo: auto \\ \hline
+Criterio de aceptación & CA12: Un cliente no crea pedidos a nombre de otro (403). \\ \hline
+Precondiciones & Clientes 1 y 2; stock s0. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Con token del cliente 1: POST /api/orders con cliente\_email del cliente 2. \\ \hline
+Resultado esperado & HTTP 403; el stock no cambia. \\ \hline
+Verificación & Stock antes y después. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P13 --- Lectura de pedidos propios y ajenos (REST)}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P13 --- Lectura de pedidos propios y ajenos (REST) | Flujo F05 | Requisitos R09 | CA13 | Tipo: auto \\ \hline
+Criterio de aceptación & CA13: Un cliente lee sus pedidos (200) y no los de otro (403). \\ \hline
+Precondiciones & Cliente 1 con al menos un pedido. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Cliente 1 lee GET /api/orders/\{cliente1\}; el cliente 2 lee el mismo recurso. \\ \hline
+Resultado esperado & 200 con lista para el titular; 403 para el cliente 2 sin datos de pedidos en el cuerpo. \\ \hline
+Verificación & Cuerpos de respuesta revisados. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P14 --- Pago exitoso}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P14 --- Pago exitoso | Flujo F04 | Requisitos R07 | CA14 | Tipo: auto \\ \hline
+Criterio de aceptación & CA14: Un pago válido responde 200 aprobado, el pedido queda pagado y el stock no cambia. \\ \hline
+Precondiciones & Cliente 1 con pedido pendiente. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /api/payments con monto correcto y tarjeta aceptada; GET /api/orders/\{email\}; GET catálogo. \\ \hline
+Resultado esperado & HTTP 200 con estado aprobado; el pedido pasa a pagado; el stock no cambia respecto de la reserva. \\ \hline
+Verificación & Estado del pedido y stock leídos de forma independiente. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P15 --- Pago con datos alterados}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P15 --- Pago con datos alterados | Flujo F04 | Requisitos R07 | CA15 | Tipo: auto \\ \hline
+Criterio de aceptación & CA15: Un pago con monto distinto al total o con id inválido se rechaza (400) sin cambiar el pedido. \\ \hline
+Precondiciones & Cliente 1 con pedido pendiente. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (a) POST /api/payments con monto=1; (b) con order\_id mal formado. \\ \hline
+Resultado esperado & (a) 400 y el pedido sigue pendiente; (b) 400. \\ \hline
+Verificación & Estado del pedido leído después. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P16 --- Pago rechazado y compensación de stock}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P16 --- Pago rechazado y compensación de stock | Flujo F04 | Requisitos R08 | CA16 | Tipo: auto \\ \hline
+Criterio de aceptación & CA16: Un pago rechazado devuelve el stock reservado y marca el pedido rechazado. \\ \hline
+Precondiciones & Cliente 1; stock s0. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Crear pedido; POST /api/payments con tarjeta que termina en 0000; leer stock y estado del pedido. \\ \hline
+Resultado esperado & HTTP 400; stock vuelve a s0; el pedido queda rechazado. \\ \hline
+Verificación & Stock antes del pedido, tras el pedido y tras el rechazo. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P17 --- Reintento de pago sin efectos duplicados}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P17 --- Reintento de pago sin efectos duplicados | Flujo F04 | Requisitos R07, R08 | CA17 | Tipo: auto \\ \hline
+Criterio de aceptación & CA17: Reintentar el pago de un pedido pagado o rechazado se rechaza (409) sin efectos adicionales. \\ \hline
+Precondiciones & Cliente 1. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (A) Pedido pagado; repetir el pago. (B) Pedido rechazado; repetir el pago rechazado y leer stock. \\ \hline
+Resultado esperado & (A) 409 y stock sin cambio; (B) 409 y el stock no aumenta por segunda vez. \\ \hline
+Verificación & Stock leído entre intentos. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P18 --- Pago de pedido ajeno}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P18 --- Pago de pedido ajeno | Flujo F04 | Requisitos R07, R09 | CA18 | Tipo: auto \\ \hline
+Criterio de aceptación & CA18: Un cliente no puede pagar un pedido ajeno (403). \\ \hline
+Precondiciones & Pedido pendiente del cliente 1. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Con token del cliente 2: POST /api/payments sobre el pedido del cliente 1. \\ \hline
+Resultado esperado & HTTP 403; el pedido sigue pendiente. \\ \hline
+Verificación & Estado leído por el titular. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P19 --- Agregación GraphQL de pedido propio}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P19 --- Agregación GraphQL de pedido propio | Flujo F05 | Requisitos R09 | CA19 | Tipo: auto \\ \hline
+Criterio de aceptación & CA19: getPedidoConDetalles devuelve el pedido propio con datos de Inventory sin errores. \\ \hline
+Precondiciones & Cliente 1 con pedido. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /graphql: getPedidoConDetalles y getPedidosCliente con token del cliente 1. \\ \hline
+Resultado esperado & Sin errores; productos\_detallados incluye el producto del pedido con stock entero; el pedido figura en la lista. \\ \hline
+Verificación & Contraste con la lectura REST de P13. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P20 --- GraphQL: recurso ajeno}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P20 --- GraphQL: recurso ajeno | Flujo F05 | Requisitos R09 | CA20 | Tipo: auto \\ \hline
+Criterio de aceptación & CA20: La consulta GraphQL de recursos ajenos devuelve error de autorización sin revelar datos. \\ \hline
+Precondiciones & Pedido del cliente 1. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Con token del cliente 2: getPedidoConDetalles y getPedidosCliente del cliente 1. \\ \hline
+Resultado esperado & Respuesta con errors (permiso) y sin datos del pedido. \\ \hline
+Verificación & Cuerpo revisado: no contiene el id del pedido. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P21 --- Acceso directo a servicios privados}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P21 --- Acceso directo a servicios privados | Flujo F08 | Requisitos R11 | CA21 | Tipo: auto \\ \hline
+Criterio de aceptación & CA21: Cada servicio privado rechaza con 403 las llamadas directas sin secreto o con secreto incorrecto. \\ \hline
+Precondiciones & Servicios en ejecución en esta máquina. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Llamada directa a Inventory, Orders, Clients, Payments, GraphQL y Auth/introspect: (a) sin secreto; (b) con secreto incorrecto. \\ \hline
+Resultado esperado & HTTP 403 en las 12 solicitudes. \\ \hline
+Verificación & Respuestas registradas; si un servicio no responde la prueba queda bloqueada. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P22 --- Perfil de cliente (Clients)}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P22 --- Perfil de cliente (Clients) | Flujo F07 | Requisitos R14 | CA22 | Tipo: auto \\ \hline
+Criterio de aceptación & CA22: El perfil se crea, el titular lo lee sin contraseña y otra cuenta recibe 403. \\ \hline
+Precondiciones & Cuentas cliente 1 y 2. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /api/clients (perfil); GET propio; GET ajeno. \\ \hline
+Resultado esperado & Perfil creado (201) o ya existente; el titular lo lee (200) sin password; el cliente 2 recibe 403. \\ \hline
+Verificación & Cuerpos revisados. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P23 --- GraphQL: límite de profundidad}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P23 --- GraphQL: límite de profundidad | Flujo F05 | Requisitos R16 | CA23 | Tipo: auto \\ \hline
+Criterio de aceptación & CA23: Una consulta que excede la profundidad máxima configurada se rechaza. \\ \hline
+Precondiciones & Límite de profundidad 5 configurado en el GraphQL Gateway. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & POST /graphql con una consulta de profundidad 8 (introspección anidada). \\ \hline
+Resultado esperado & Rechazo con mensaje de profundidad máxima; sin datos. \\ \hline
+Verificación & Cuerpo de respuesta registrado. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P24 --- Operador consulta pedidos de un cliente}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P24 --- Operador consulta pedidos de un cliente | Flujo F05 | Requisitos R09 | CA24 | Tipo: auto \\ \hline
+Criterio de aceptación & CA24: El operador, por su rol, consulta pedidos de un cliente (REST y GraphQL). \\ \hline
+Precondiciones & Cuenta operador; pedido del cliente 1. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Con token de operador: GET /api/orders/\{cliente1\} y getPedidosCliente(cliente1) por GraphQL. \\ \hline
+Resultado esperado & HTTP 200 con el pedido del cliente 1 en ambas vías. \\ \hline
+Verificación & Comparación con el pedido creado en la preparación. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P25 --- Dependencia privada caída: catálogo}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P25 --- Dependencia privada caída: catálogo | Flujo F09 | Requisitos R12 | CA25 | Tipo: manual \\ \hline
+Criterio de aceptación & CA25: Con Inventory detenido el catálogo responde con error controlado y se recupera al reiniciarlo. \\ \hline
+Precondiciones & Sistema levantado; se puede detener Inventory. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & 1) Detener Inventory (:9200). 2) Abrir el catálogo y ejecutar GET /api/products. 3) Reiniciar Inventory. 4) Recargar. \\ \hline
+Resultado esperado & Con Inventory detenido: error controlado (502/503) con mensaje comprensible en la interfaz; tras reiniciar, el catálogo vuelve a cargar. \\ \hline
+Verificación & Capturas de interfaz y respuesta HTTP; extracto del log del gateway. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P26 --- Dependencia caída: GraphQL}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P26 --- Dependencia caída: GraphQL | Flujo F09 | Requisitos R12 | CA26 | Tipo: manual \\ \hline
+Criterio de aceptación & CA26: Con Inventory detenido, el detalle del pedido no se presenta como información completa. \\ \hline
+Precondiciones & Pedido propio existente; Inventory detenible. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Con Inventory detenido, abrir Mis Pedidos o ejecutar getPedidoConDetalles. \\ \hline
+Resultado esperado & El resultado no se presenta como información completa: error o indicador explícito. \\ \hline
+Verificación & Capturas de interfaz y de la respuesta GraphQL. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P27 --- Compra completa en escritorio}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P27 --- Compra completa en escritorio | Flujo F10 | Requisitos R13 | CA27 | Tipo: manual \\ \hline
+Criterio de aceptación & CA27: En escritorio el recorrido de compra muestra mensajes acordes al servidor y el pedido queda registrado. \\ \hline
+Precondiciones & Cliente con sesión; viewport 1366x768; navegador declarado. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Catálogo, agregar producto, carrito, Proceder al pago; anotar mensaje y n.º de pedido; consultar GET /api/orders/\{email\} y el stock. \\ \hline
+Resultado esperado & Mensaje de éxito solo si el servidor aprobó el pago; pedido persistido; stock disminuido en 1; coherencia interfaz-API. \\ \hline
+Verificación & Capturas de interfaz + consulta posterior independiente; mismo n.º de pedido en ambas fuentes. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P28 --- Compra completa en móvil (emulado)}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P28 --- Compra completa en móvil (emulado) | Flujo F10 | Requisitos R13 | CA28 | Tipo: manual \\ \hline
+Criterio de aceptación & CA28: En móvil emulado el recorrido de compra funciona con el mismo resultado que en escritorio. \\ \hline
+Precondiciones & Cliente con sesión; viewport emulado 390x844. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Igual que P27. \\ \hline
+Resultado esperado & Igual que P27, con la interfaz usable en el viewport móvil. \\ \hline
+Verificación & Capturas con el viewport visible + consulta posterior. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P29 --- Mis Pedidos (GraphQL) en escritorio}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P29 --- Mis Pedidos (GraphQL) en escritorio | Flujo F10 | Requisitos R13 | CA29 | Tipo: manual \\ \hline
+Criterio de aceptación & CA29: Mis Pedidos muestra los pedidos del usuario desde GraphQL coherentes con la API en escritorio. \\ \hline
+Precondiciones & Cliente con pedidos; viewport 1366x768. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Abrir Mis Pedidos; comparar con GET /api/orders/\{email\}. \\ \hline
+Resultado esperado & Se muestran los pedidos del usuario; id, estado y total coinciden con la API; ningún pedido ajeno. \\ \hline
+Verificación & Captura de la pantalla + captura de la consulta REST. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P30 --- Mis Pedidos (GraphQL) en móvil}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P30 --- Mis Pedidos (GraphQL) en móvil | Flujo F10 | Requisitos R13 | CA30 | Tipo: manual \\ \hline
+Criterio de aceptación & CA30: Mis Pedidos funciona en móvil emulado con el mismo resultado. \\ \hline
+Precondiciones & Cliente con pedidos; viewport 390x844. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & Igual que P29. \\ \hline
+Resultado esperado & Igual que P29 en viewport móvil. \\ \hline
+Verificación & Captura con viewport visible. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P31 --- Acceso sin sesión y cierre de sesión en la interfaz}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P31 --- Acceso sin sesión y cierre de sesión en la interfaz | Flujo F10 | Requisitos R13 | CA31 | Tipo: manual \\ \hline
+Criterio de aceptación & CA31: Sin sesión o tras cerrar sesión, Mis Pedidos no muestra datos. \\ \hline
+Precondiciones & Sin sesión; luego cliente con sesión. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (a) Abrir pedidos.html sin sesión. (b) Iniciar sesión, abrir Mis Pedidos, pulsar Cerrar Sesión y volver a pedidos.html. \\ \hline
+Resultado esperado & (a) Redirige al inicio sin mostrar datos. (b) Tras cerrar sesión no se muestran pedidos. \\ \hline
+Verificación & Capturas de ambos pasos. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P32 --- Contacto: envío, validación y lectura por el operador}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P32 --- Contacto: envío, validación y lectura por el operador | Flujo F11 | Requisitos R15 | CA32 | Tipo: auto \\ \hline
+Criterio de aceptación & CA32: Un mensaje válido se registra (201) y solo el operador lo lee; los inválidos se rechazan y sin permiso no hay acceso. \\ \hline
+Precondiciones & Cliente 1 y operador con sesión; servicio Clients en ejecución. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (a) POST /api/contact con un mensaje válido y una marca única; (b) POST con datos inválidos; (c) GET /api/contact sin sesión; (d) con token de cliente; (e) con token de operador. \\ \hline
+Resultado esperado & (a) 201 con id; (b) 400 o 422; (c) 401; (d) 403 sin el contenido del mensaje; (e) 200 y la lista contiene el mensaje de (a). \\ \hline
+Verificación & Lectura posterior del operador (verificación independiente del envío). \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P33 --- Alta de cuenta unificada (Auth + Clients)}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P33 --- Alta de cuenta unificada (Auth + Clients) | Flujo F12 | Requisitos R17 | CA33 | Tipo: auto \\ \hline
+Criterio de aceptación & CA33: Una sola operación de registro crea cuenta y perfil; rechaza duplicados, el correo reservado y datos inválidos. \\ \hline
+Precondiciones & Sin sesión; correo nuevo único por ejecución. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & (a) POST /api/register con datos válidos; (b) login con la cuenta nueva; (c) GET /api/clients/\{email\} propio y ajeno; (d) repetir el alta; (e) correo del operador; (f) contraseña corta. \\ \hline
+Resultado esperado & (a) 201; (b) 200 con rol cliente; (c) 200 sin password para el titular y 403 para un perfil ajeno; (d) 400; (e) 403; (f) 400. \\ \hline
+Verificación & Lectura del perfil creado con el token de la cuenta nueva. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P34 --- Administración de catálogo desde la interfaz}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P34 --- Administración de catálogo desde la interfaz | Flujo F06 | Requisitos R10 | CA34 | Tipo: manual \\ \hline
+Criterio de aceptación & CA34: El operador administra el catálogo desde la interfaz y el cliente no accede al panel; el catálogo refleja los cambios. \\ \hline
+Precondiciones & Cuenta operador y cuenta cliente; admin.html disponible; viewport 1366x768. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & 1) Abrir admin.html con sesión de cliente. 2) Cerrar sesión e ingresar como operador. 3) Crear un producto temporal; verlo en el catálogo público. 4) Editarlo (precio y stock). 5) Eliminarlo. \\ \hline
+Resultado esperado & El cliente no accede al panel; el operador crea, edita y elimina; el catálogo público y GET /api/products reflejan cada cambio. \\ \hline
+Verificación & Capturas del panel y del catálogo + consulta posterior independiente por API. \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}
+\noindent\textbf{P35 --- Contacto y registro desde la interfaz}\par\vspace{2pt}
+{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline
+Identificación & P35 --- Contacto y registro desde la interfaz | Flujo F11 | Requisitos R15, R17 | CA35 | Tipo: manual \\ \hline
+Criterio de aceptación & CA35: Los formularios de contacto y de registro operan contra el servidor y el resultado visible coincide con lo registrado. \\ \hline
+Precondiciones & Visitante sin sesión; operador disponible; viewport 1366x768. Versión y entorno: ver ficha del entorno; datos: seed ficticio. \\ \hline
+Procedimiento & 1) En contacto.html enviar un mensaje inválido y uno válido. 2) Como operador, abrir admin.html > Mensajes. 3) En registro.html crear una cuenta nueva. 4) Iniciar sesión con ella. \\ \hline
+Resultado esperado & El mensaje de éxito aparece solo tras la confirmación del servidor; el operador ve el mensaje; la cuenta nueva permite iniciar sesión. \\ \hline
+Verificación & Capturas de cada paso + P32 y P33 (contraste con la API). \\ \hline
+Restauración & Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen. \\ \hline
+\end{tabularx}}\par\vspace{8pt}

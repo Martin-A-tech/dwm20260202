@@ -1,0 +1,67 @@
+{
+  "run": "B",
+  "prueba": "P19",
+  "nombre": "Agregación GraphQL de pedido propio",
+  "criterio": "CA19",
+  "esperado": "Sin errores; productos_detallados incluye el producto del pedido con stock entero; el pedido figura en la lista.",
+  "observado": "pedido 6b18ae6a3fc965450d52042b con 1 producto(s) detallado(s) desde Inventory; figura en la lista",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:27:06-03:00",
+  "solicitudes": [
+    {
+      "id": "E-B-P19-1",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "cuerpo_enviado": {
+        "cliente_email": "cliente1.e3@example.cl",
+        "items": [
+          {
+            "id": "6b18a3e0f31426e6b9bd7e5a",
+            "nombre": "Berlín de Crema",
+            "precio": 1200
+          }
+        ],
+        "total": 1200,
+        "idempotency_key": "B-p19-2e4f3786c4"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 26,
+      "respuesta": "{\"cliente_email\": \"cliente1.e3@example.cl\", \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"total\": 1200, \"idempotency_key\": \"B-p19-2e4f3786c4\", \"id\": \"6b18ae6a3fc965450d52042b\", \"estado\": \"pendiente\"}"
+    },
+    {
+      "id": "E-B-P19-2",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/graphql",
+      "cuerpo_enviado": {
+        "query": "query($id:String!,$e:String!){ getPedidoConDetalles(id:$id,email:$e){ id estado total items{ id nombre precio } productos_detallados{ id nombre stock } } }",
+        "variables": {
+          "id": "6b18ae6a3fc965450d52042b",
+          "e": "cliente1.e3@example.cl"
+        }
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 22,
+      "respuesta": "{\"data\": {\"getPedidoConDetalles\": {\"id\": \"6b18ae6a3fc965450d52042b\", \"estado\": \"pendiente\", \"total\": 1200, \"items\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"precio\": 1200}], \"productos_detallados\": [{\"id\": \"6b18a3e0f31426e6b9bd7e5a\", \"nombre\": \"Berlín de Crema\", \"stock\": 50}]}}}"
+    },
+    {
+      "id": "E-B-P19-3",
+      "hora": "2026-12-08T22:27:06-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/graphql",
+      "cuerpo_enviado": {
+        "query": "query($e:String!){ getPedidosCliente(email:$e){ id estado total } }",
+        "variables": {
+          "e": "cliente1.e3@example.cl"
+        }
+      },
+      "auth": "Bearer ***",
+      "estado_http": 200,
+      "ms": 21,
+      "respuesta": "{\"data\": {\"getPedidosCliente\": [{\"id\": \"6b1765cbd547fefede4d2bae\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765ccd547fefede4d2baf\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765ccd547fefede4d2bb0\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb2\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb3\", \"estado\": \"pagado\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb4\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cdd547fefede4d2bb5\", \"estado\": \"rechazado\", \"total\": 1200}, {\"id\": \"6b1765ced547fefede4d2bb6\", \"estado\": \"pagado\", \"total\": 1200}, {\"id\": \"6b1765ced547fefede4d2bb7\", \"estado\": \"rechazado\", \"total\": 1200}, {\"id\": \"6b1765cfd547fefede4d2bb8\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cfd547fefede4d2bb9\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765cfd547fefede4d2bba\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1765d0d547fefede4d2bbb\", \"estado\": \"pendiente\", \"total\": 1200}, {\"id\": \"6b1770c2d547fefede4d2bbc\", \"estado\": \"pagado\", \"total\": 12000}, {\"id\": \"6b177184d547fefede4d2bbd\", \"estado\": \"rechazado\", \"total\": 1500}, {\"id\": \"6b1771ead547fefede4d2bbe\", \"estado\": \"pagado\", \"total\": 15... [recortado, 4882 caracteres]"
+    }
+  ]
+}

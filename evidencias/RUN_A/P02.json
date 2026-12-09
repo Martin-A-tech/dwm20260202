@@ -1,0 +1,40 @@
+{
+  "run": "A",
+  "prueba": "P02",
+  "nombre": "Login válido (operador y cliente)",
+  "criterio": "CA02",
+  "esperado": "HTTP 200; token_type bearer; access_token presente (no se guarda); expires_in > 0; rol operador/cliente; sin password ni hash.",
+  "observado": "operador y cliente obtienen token bearer, expiración y rol; sin credenciales en la respuesta",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:16-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P02-1",
+      "hora": "2026-12-08T22:26:16-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/login",
+      "cuerpo_enviado": {
+        "username": "admin@dulcehogar.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 200,
+      "ms": 9,
+      "respuesta": "{\"access_token\": \"***\", \"token_type\": \"bearer\", \"expires_in\": 3600, \"rol\": \"operador\"}"
+    },
+    {
+      "id": "E-A-P02-2",
+      "hora": "2026-12-08T22:26:16-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/api/login",
+      "cuerpo_enviado": {
+        "username": "cliente1.e3@example.cl",
+        "password": "***"
+      },
+      "auth": null,
+      "estado_http": 200,
+      "ms": 9,
+      "respuesta": "{\"access_token\": \"***\", \"token_type\": \"bearer\", \"expires_in\": 3600, \"rol\": \"cliente\"}"
+    }
+  ]
+}

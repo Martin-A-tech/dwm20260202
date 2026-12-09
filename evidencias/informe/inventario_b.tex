@@ -1,0 +1,19 @@
+\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.84cm}|>{\raggedright\arraybackslash}p{1.42cm}|>{\raggedright\arraybackslash}p{3.12cm}|>{\raggedright\arraybackslash}p{3.41cm}|>{\raggedright\arraybackslash}p{2.84cm}|}
+\hline
+\textbf{ID} & \textbf{Datos afectados} & \textbf{Criticidad} & \textbf{Dependencia externa (tipo)} & \textbf{Estado inicial} & \textbf{Criterios asociados} \\ \hline
+\endhead
+F01 & Lectura de catálogo & Medio & Ninguna & Frontend desconectado (retroalimentación E2) & CA01 \\ \hline
+F02 & Sesiones (Auth) & Alto & Ninguna & Frontend desconectado (retroalimentación E2) & CA02, CA03, CA04, CA05 \\ \hline
+F03 & Pedidos; stock & Crítico & Ninguna & Frontend desconectado (retroalimentación E2) & CA08, CA09, CA10, CA11, CA12 \\ \hline
+F04 & Pagos; estado del pedido; stock & Crítico & Pasarela de pago: doble de prueba (regla de tarjeta) & Frontend desconectado (retroalimentación E2) & CA14, CA15, CA16, CA17, CA18 \\ \hline
+F05 & Lectura de pedidos (datos personales) & Alto & Ninguna & Frontend desconectado (retroalimentación E2) & CA13, CA19, CA20, CA23, CA24 \\ \hline
+F06 & Catálogo (escritura) & Alto & Ninguna & Solo API; la pantalla se agregó en el incremento I7 & CA06, CA07, CA34 \\ \hline
+F07 & Perfil (nombre, correo) & Medio & Ninguna & Solo API & CA22 \\ \hline
+F08 & Todos los datos privados & Crítico & Ninguna & Secreto de servicio ya implementado & CA21 \\ \hline
+F09 & Disponibilidad & Medio & Ninguna & Sin tratamiento sistemático declarado & CA25, CA26 \\ \hline
+F10 & Experiencia de usuario & Medio & Ninguna & Frontend desconectado (retroalimentación E2) & CA27, CA28, CA29, CA30, CA31 \\ \hline
+F11 & Mensajes de contacto (datos personales) & Bajo & Ninguna (sin envío de correo) & Formulario local sin backend; backend agregado en el incremento I8 & CA32, CA35 \\ \hline
+F12 & Cuentas y perfiles & Alto & Ninguna & Alta de Auth y perfil de Clients no unificados; ruta única en el incremento I9 & CA33 \\ \hline
+\end{longtable}
+\normalsize

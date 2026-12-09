@@ -1,0 +1,25 @@
+{
+  "run": "A",
+  "prueba": "P23",
+  "nombre": "GraphQL: límite de profundidad",
+  "criterio": "CA23",
+  "esperado": "Rechazo con mensaje de profundidad máxima; sin datos.",
+  "observado": "consulta de profundidad 8 rechazada por el límite configurado; sin datos",
+  "estado": "aprobada",
+  "hora": "2026-12-08T22:26:18-03:00",
+  "solicitudes": [
+    {
+      "id": "E-A-P23-1",
+      "hora": "2026-12-08T22:26:18-03:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8000/graphql",
+      "cuerpo_enviado": {
+        "query": "{ __schema { types { fields { type { ofType { ofType { ofType { name } } } } } } } }"
+      },
+      "auth": "Bearer ***",
+      "estado_http": 400,
+      "ms": 16,
+      "respuesta": "{\"errors\": [{\"message\": \"La consulta excede la profundidad máxima permitida (5); profundidad: 8\", \"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\", \"exception\": {\"stacktrace\": [\"GraphQLError: La consulta excede la profundidad máxima permitida (5); profundidad: 8\", \"    at Object.OperationDefinition (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/server.js:134:29)\", \"    at Object.enter (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/language/visitor.js:323:29)\", \"    at Object.enter (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/utilities/TypeInfo.js:370:25)\", \"    at visit (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/language/visitor.js:243:26)\", \"    at validate (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/graphql/validation/validate.js:71:24)\", \"    at validate (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/apollo-server-core/dist/requestPipeline.js:188:39)\", \"    at processGraphQLRequest (/opt/lampp/htdocs/dwm20260202/Backend/graphql_gateway/node_modules/apollo-server-core/dist/requestPipeline.js:99:38)\", \"    at process.processTicksAndRej... [recortado, 1407 caracteres]"
+    }
+  ]
+}

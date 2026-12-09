@@ -1,0 +1,19 @@
+\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.79cm}|>{\raggedright\arraybackslash}p{2.90cm}|>{\raggedright\arraybackslash}p{1.32cm}|>{\raggedright\arraybackslash}p{2.11cm}|>{\raggedright\arraybackslash}p{3.42cm}|>{\raggedright\arraybackslash}p{3.95cm}|}
+\hline
+\textbf{ID} & \textbf{Flujo} & \textbf{Req.} & \textbf{Rol} & \textbf{Pantalla} & \textbf{Servicios y protocolo} \\ \hline
+\endhead
+F01 & Consultar catálogo & R01 & Visitante & index.html / carta.html (catálogo) & Gateway -> Inventory (REST) \\ \hline
+F02 & Iniciar y cerrar sesión & R02, R03 & Visitante, cliente, operador & Modal de login (index.html); botón Cerrar Sesión (pedidos.html) & Gateway -> Auth (REST) \\ \hline
+F03 & Crear pedido con reserva de stock & R04, R05, R06 & Cliente & carrito.html & Gateway -> Orders -> Inventory (REST) \\ \hline
+F04 & Pagar pedido (pasarela simulada) & R07, R08 & Cliente & carrito.html & Gateway -> Payments -> Orders / Inventory (REST) \\ \hline
+F05 & Consultar pedidos propios (REST y GraphQL) & R09, R16 & Cliente, operador & pedidos.html (Mis Pedidos) & Gateway -> GraphQL -> Orders + Inventory \\ \hline
+F06 & Administrar catálogo & R10 & Operador & admin.html (Administración) & Gateway -> Inventory (REST) \\ \hline
+F07 & Perfil de cliente & R14 & Cliente & --- (solo API) & Gateway -> Clients (REST) \\ \hline
+F08 & Aislamiento de servicios privados & R11 & Actor técnico externo & --- & Acceso directo a Inventory, Orders, Clients, Payments, GraphQL, Auth \\ \hline
+F09 & Degradación ante dependencia caída & R12 & Todos & Mensajes de error de la interfaz & Gateway, GraphQL, servicios privados \\ \hline
+F10 & Interfaz responsiva (compra y pedidos) & R13 & Cliente & index, carta, carrito, pedidos & Frontend + Gateway \\ \hline
+F11 & Formulario de contacto & R15 & Visitante; operador (lectura) & contacto.html; admin.html (Mensajes) & Gateway -> Clients (REST) \\ \hline
+F12 & Alta de cuenta de usuario & R17 & Visitante & registro.html & Gateway -> Auth (cuenta) y Clients (perfil) \\ \hline
+\end{longtable}
+\normalsize
