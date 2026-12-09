@@ -1,5 +1,8 @@
 import { cartItems, clearCart, updateCartIcon } from './modules/cart.js';
 
+// Escapa texto antes de insertarlo como HTML (el carrito se guarda en localStorage)
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 document.addEventListener('DOMContentLoaded', () => {
   updateCartIcon();
   const cartList = document.getElementById('cart-items-list');
@@ -23,8 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
       li.className = 'list-group-item d-flex justify-content-between align-items-center shadow-sm mb-2 rounded';
       li.innerHTML = `
         <div class="d-flex align-items-center">
-          <img src="${item.img}" alt="${item.nombre}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
-          <span class="fw-bold text-dark">${item.nombre}</span>
+          <img src="${esc(item.img)}" alt="${esc(item.nombre)}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+          <span class="fw-bold text-dark">${esc(item.nombre)}</span>
         </div>
         <span class="badge bg-warning text-dark fs-6 rounded-pill">$${item.precio.toLocaleString('es-CL')}</span>
       `;
@@ -58,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const idempotencyKey = crypto.randomUUID();
       const total = cartItems.reduce((acc, item) => acc + item.precio, 0);
-      
+
       btnPagar.disabled = true;
       btnPagar.textContent = 'Procesando...';
 
@@ -66,15 +69,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Crear el pedido en el Gateway
         const resOrder = await fetch('http://localhost:8000/api/orders', {
           method: 'POST',
-          headers: { 
+          headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}` 
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             cliente_email: email,
             items: cartItems.map(i => ({ id: String(i.id), nombre: i.nombre, precio: i.precio })),
             total: total,
-            idempotency_key: idempotencyKey 
+            idempotency_key: idempotencyKey
           })
         });
 
@@ -87,13 +90,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2. Procesar el pago en el Gateway
         const resPayment = await fetch('http://localhost:8000/api/payments', {
           method: 'POST',
-          headers: { 
+          headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}` 
+            'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify({ 
-            order_id: orderData.id, 
-            monto: total, 
+          body: JSON.stringify({
+            order_id: orderData.id,
+            monto: total,
             tarjeta: "1234" // Simulamos una tarjeta aprobada por defecto
           })
         });
@@ -104,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         alert(`¡Gracias por tu compra en Dulce Hogar! 🥐\nPedido N°: ${orderData.id}\nTotal: $${total.toLocaleString('es-CL')}`);
-        
+
         clearCart();
         renderCart();
 

@@ -28,7 +28,7 @@ Los servicios privados exigen el secreto de servicio: una llamada directa sin é
 ```bash
 python3 -m venv Backend/venv            # solo si aún no existe
 source Backend/venv/bin/activate
-pip install fastapi uvicorn motor httpx
+pip install -r requirements.txt
 (cd Backend/graphql_gateway && npm install)
 ```
 

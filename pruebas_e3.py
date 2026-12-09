@@ -7,12 +7,12 @@ Suite de validación - Evaluación 3 (Dulce Hogar)
 Qué hace
 --------
 1. Ejecuta contra el sistema REAL (gateway :8000 y servicios privados) las pruebas
-   automatizables del protocolo (P01..P24) y guarda, por ejecución, evidencias
+   automatizables del protocolo (P01..P24, P32, P33) y guarda, por ejecución, evidencias
    crudas y depuradas (sin tokens, sin contraseñas) en  evidencias/RUN_<etiqueta>/.
 2. Genera las tablas LaTeX que consume expediente_eval3.tex
    (evidencias/informe/*.tex): fichas de prueba, resultados, comparación entre
    ejecuciones, indicadores, trazabilidad, conclusiones e índice de evidencias.
-3. Fusiona los resultados de las pruebas MANUALES (P25..P31, se hacen una sola vez)
+3. Fusiona los resultados de las pruebas MANUALES (P25..P31, P34, P35; se hacen una sola vez)
    desde evidencias/manuales.csv (una fila por prueba; se crea sola).
 
 Uso (desde la carpeta donde está expediente_eval3.tex, con el venv del Backend activo)
@@ -28,7 +28,7 @@ Reglas de integridad
 * Una carpeta RUN_<x> nunca se sobrescribe. Si el sistema cambia de versión, use otra etiqueta.
 * Al terminar cada ejecución se restaura el stock original de todos los productos
   (PUT /api/products/{id} como operador) y se eliminan los productos temporales.
-  Los pedidos de prueba permanecen: el sistema no ofrece eliminación de pedidos.
+  Los pedidos, mensajes de contacto y cuentas de prueba permanecen: el sistema no ofrece su eliminación.
 * Una prueba que falla se registra como FALLIDA. No se reintenta ni se ajusta el criterio.
 """
 from __future__ import annotations
@@ -54,8 +54,8 @@ except ImportError:  # pragma: no cover
 # --------------------------------------------------------------------------------------
 # Configuración (sin secretos en el código)
 # --------------------------------------------------------------------------------------
-PROTOCOLO_VERSION = "1.0"
-PROTOCOLO_FECHA = "2026-12-04"
+PROTOCOLO_VERSION = "1.1"
+PROTOCOLO_FECHA = "2026-12-08"
 
 GATEWAY = os.getenv("E3_GATEWAY", "http://127.0.0.1:8000")
 AUTH_DIRECT = os.getenv("E3_AUTH", "http://127.0.0.1:8100")
@@ -132,8 +132,8 @@ REQS = {
                 acc="Ampliar la matriz de roles."),
     "R10": dict(n="Administración del catálogo restringida a operador",
                 afirm="Solo el operador crea, modifica o elimina productos; el cliente recibe 403 sin efecto.",
-                lim="Se probó creación y eliminación; la modificación (PUT) solo en su rechazo.",
-                riesgo="PUT con stock omitido reinicia el stock al valor por defecto.",
+                lim="Automático: creación, eliminación y rechazo al cliente (API); la pantalla de administración se prueba una vez de forma manual (P34).",
+                riesgo="PUT con stock omitido reinicia el stock al valor por defecto (la pantalla siempre envía el stock).",
                 acc="Hacer stock obligatorio en PUT o usar PATCH."),
     "R11": dict(n="Servicios privados no accesibles sin credencial de servicio",
                 afirm="Cada servicio privado rechaza con 403 las llamadas directas sin secreto o con secreto incorrecto.",
@@ -156,20 +156,20 @@ REQS = {
                 riesgo="Sin operaciones de actualización/eliminación del perfil.",
                 acc="Agregar PUT/DELETE de perfil con control de propiedad."),
     "R15": dict(n="Formulario de contacto con mensajería",
-                afirm="(Sin criterio ni prueba: el formulario solo valida en el navegador, L16.)",
-                lim="No existe servicio de mensajería en la versión evaluada.",
-                riesgo="El mensaje de éxito no corresponde a una acción del servidor.",
-                acc="Implementar endpoint de contacto o retirar el mensaje de éxito."),
+                afirm="Un mensaje válido enviado desde el formulario queda registrado en el servidor y solo el operador puede leerlo; los mensajes inválidos se rechazan.",
+                lim="El mensaje se guarda en Clients; no se envía correo ni se responde automáticamente (L16).",
+                riesgo="Sin límite de tasa ni antispam: el formulario es público (L04).",
+                acc="Notificación por correo al operador y límite de envíos."),
     "R16": dict(n="Límite de profundidad de consultas GraphQL",
                 afirm="Una consulta que excede la profundidad máxima configurada (5) se rechaza.",
                 lim="Solo profundidad; sin límite de costo ni paginación (L05).",
                 riesgo="Consultas anchas (muchos campos o alias) no acotadas.",
                 acc="Agregar límite de costo y paginación."),
     "R17": dict(n="Alta de cuenta de usuario integrada (Auth y Clients)",
-                afirm="(Sin criterio ni prueba: el alta en Auth y el perfil en Clients no están unificados, L15.)",
-                lim="Las cuentas de prueba se crean directamente en Auth (/register).",
-                riesgo="Registro desde la interfaz no demostrado.",
-                acc="Ruta única de registro en el gateway."),
+                afirm="Una única operación de registro crea la cuenta (Auth) y el perfil (Clients); rechaza duplicados, datos inválidos y el correo reservado del operador.",
+                lim="Las cuentas de prueba creadas no se pueden eliminar desde la API; sin verificación de correo (L15).",
+                riesgo="El registro es público y sin límite de intentos (L04).",
+                acc="Verificación de correo y límite de tasa."),
 }
 
 FLUJOS = {
@@ -192,9 +192,9 @@ FLUJOS = {
                 pantalla="pedidos.html (Mis Pedidos)", serv="Gateway -> GraphQL -> Orders + Inventory",
                 datos="Lectura de pedidos (datos personales)", crit="Alto", ext="Ninguna",
                 ini="Frontend desconectado (retroalimentación E2)"),
-    "F06": dict(n="Administrar catálogo", req="R10", rol="Operador", pantalla="— (solo API; sin pantalla dedicada)",
+    "F06": dict(n="Administrar catálogo", req="R10", rol="Operador", pantalla="admin.html (Administración)",
                 serv="Gateway -> Inventory (REST)", datos="Catálogo (escritura)", crit="Alto",
-                ext="Ninguna", ini="Solo API"),
+                ext="Ninguna", ini="Solo API; la pantalla se agregó en el incremento I7"),
     "F07": dict(n="Perfil de cliente", req="R14", rol="Cliente", pantalla="— (solo API)",
                 serv="Gateway -> Clients (REST)", datos="Perfil (nombre, correo)", crit="Medio",
                 ext="Ninguna", ini="Solo API"),
@@ -207,12 +207,12 @@ FLUJOS = {
     "F10": dict(n="Interfaz responsiva (compra y pedidos)", req="R13", rol="Cliente", pantalla="index, carta, carrito, pedidos",
                 serv="Frontend + Gateway", datos="Experiencia de usuario", crit="Medio",
                 ext="Ninguna", ini="Frontend desconectado (retroalimentación E2)"),
-    "F11": dict(n="Formulario de contacto", req="R15", rol="Visitante", pantalla="contacto.html",
-                serv="— (sin servicio)", datos="Ninguno (sin persistencia)", crit="Bajo",
-                ext="Mensajería: no implementada", ini="Formulario local sin backend"),
-    "F12": dict(n="Alta de cuenta de usuario", req="R17", rol="Visitante", pantalla="— (no se identificó pantalla de registro)",
-                serv="Gateway -> Clients (perfil) y Auth (/register directo)", datos="Cuentas y perfiles",
-                crit="Alto", ext="Ninguna", ini="Alta de Auth y perfil de Clients no unificados"),
+    "F11": dict(n="Formulario de contacto", req="R15", rol="Visitante; operador (lectura)", pantalla="contacto.html; admin.html (Mensajes)",
+                serv="Gateway -> Clients (REST)", datos="Mensajes de contacto (datos personales)", crit="Bajo",
+                ext="Ninguna (sin envío de correo)", ini="Formulario local sin backend; backend agregado en el incremento I8"),
+    "F12": dict(n="Alta de cuenta de usuario", req="R17", rol="Visitante", pantalla="registro.html",
+                serv="Gateway -> Auth (cuenta) y Clients (perfil)", datos="Cuentas y perfiles",
+                crit="Alto", ext="Ninguna", ini="Alta de Auth y perfil de Clients no unificados; ruta única en el incremento I9"),
 }
 
 _T = []
@@ -377,6 +377,31 @@ T("P31", "Acceso sin sesión y cierre de sesión en la interfaz", "F10", ["R13"]
   "(a) Redirige al inicio sin mostrar datos. (b) Tras cerrar sesión no se muestran pedidos.",
   "Capturas de ambos pasos.", tipo="manual",
   ca="Sin sesión o tras cerrar sesión, Mis Pedidos no muestra datos.")
+
+T("P32", "Contacto: envío, validación y lectura por el operador", "F11", ["R15"],
+  "Cliente 1 y operador con sesión; servicio Clients en ejecución.",
+  "(a) POST /api/contact con un mensaje válido y una marca única; (b) POST con datos inválidos; (c) GET /api/contact sin sesión; (d) con token de cliente; (e) con token de operador.",
+  "(a) 201 con id; (b) 400 o 422; (c) 401; (d) 403 sin el contenido del mensaje; (e) 200 y la lista contiene el mensaje de (a).",
+  "Lectura posterior del operador (verificación independiente del envío).", fn="t_p32",
+  ca="Un mensaje válido se registra (201) y solo el operador lo lee; los inválidos se rechazan y sin permiso no hay acceso.")
+T("P33", "Alta de cuenta unificada (Auth + Clients)", "F12", ["R17"],
+  "Sin sesión; correo nuevo único por ejecución.",
+  "(a) POST /api/register con datos válidos; (b) login con la cuenta nueva; (c) GET /api/clients/{email} propio y ajeno; (d) repetir el alta; (e) correo del operador; (f) contraseña corta.",
+  "(a) 201; (b) 200 con rol cliente; (c) 200 sin password para el titular y 403 para un perfil ajeno; (d) 400; (e) 403; (f) 400.",
+  "Lectura del perfil creado con el token de la cuenta nueva.", fn="t_p33",
+  ca="Una sola operación de registro crea cuenta y perfil; rechaza duplicados, el correo reservado y datos inválidos.")
+T("P34", "Administración de catálogo desde la interfaz", "F06", ["R10"],
+  "Cuenta operador y cuenta cliente; admin.html disponible; viewport 1366x768.",
+  "1) Abrir admin.html con sesión de cliente. 2) Cerrar sesión e ingresar como operador. 3) Crear un producto temporal; verlo en el catálogo público. 4) Editarlo (precio y stock). 5) Eliminarlo.",
+  "El cliente no accede al panel; el operador crea, edita y elimina; el catálogo público y GET /api/products reflejan cada cambio.",
+  "Capturas del panel y del catálogo + consulta posterior independiente por API.", tipo="manual",
+  ca="El operador administra el catálogo desde la interfaz y el cliente no accede al panel; el catálogo refleja los cambios.")
+T("P35", "Contacto y registro desde la interfaz", "F11", ["R15", "R17"],
+  "Visitante sin sesión; operador disponible; viewport 1366x768.",
+  "1) En contacto.html enviar un mensaje inválido y uno válido. 2) Como operador, abrir admin.html > Mensajes. 3) En registro.html crear una cuenta nueva. 4) Iniciar sesión con ella.",
+  "El mensaje de éxito aparece solo tras la confirmación del servidor; el operador ve el mensaje; la cuenta nueva permite iniciar sesión.",
+  "Capturas de cada paso + P32 y P33 (contraste con la API).", tipo="manual",
+  ca="Los formularios de contacto y de registro operan contra el servidor y el resultado visible coincide con lo registrado.")
 
 for _t in _T:
     _t["ca"] = _t["ca"] or ""
@@ -878,6 +903,50 @@ def t_p24(c):
     return f"el operador ve el pedido {oid} del cliente 1 por REST y GraphQL"
 
 
+def t_p32(c):
+    marca = f"{c.run}-{uuid.uuid4().hex[:8]}"
+    cuerpo = {"nombre": "Visitante E3", "email": "visitante.e3@example.cl",
+              "mensaje": f"Consulta de prueba {marca}: hacen tortas por encargo?"}
+    ra = c.call("POST", f"{GATEWAY}/api/contact", body=cuerpo)
+    check(ra.status_code == 201, f"(a) envío válido HTTP {ra.status_code}: {ra.text[:150]}")
+    check(ra.json().get("id"), "(a) la respuesta no incluye el id del mensaje")
+    rb = c.call("POST", f"{GATEWAY}/api/contact", body={"nombre": "A", "email": "no-es-correo", "mensaje": "corto"})
+    check(rb.status_code in (400, 422), f"(b) datos inválidos HTTP {rb.status_code} (esperado 400 o 422)")
+    rc = c.call("GET", f"{GATEWAY}/api/contact")
+    check(rc.status_code == 401, f"(c) sin sesión HTTP {rc.status_code} (esperado 401)")
+    rd = c.call("GET", f"{GATEWAY}/api/contact", token=S["c1"])
+    check(rd.status_code == 403, f"(d) cliente HTTP {rd.status_code} (esperado 403)")
+    check(marca not in rd.text, "(d) la respuesta 403 revela el contenido de los mensajes")
+    re_ = c.call("GET", f"{GATEWAY}/api/contact", token=S["admin"])
+    check(re_.status_code == 200, f"(e) operador HTTP {re_.status_code} (esperado 200)")
+    check(any(marca in m.get("mensaje", "") for m in re_.json()), "(e) el operador no ve el mensaje enviado")
+    return "(a) mensaje válido 201; (b) inválido rechazado; (c) sin sesión 401; (d) cliente 403 sin datos; (e) el operador lo lee"
+
+
+def t_p33(c):
+    email = f"registro.{c.run.lower()}.{uuid.uuid4().hex[:6]}.e3@example.cl"
+    cuerpo = {"nombre": "Cuenta Registro E3", "email": email, "password": CLIENT_PASS}
+    ra = c.call("POST", f"{GATEWAY}/api/register", body=cuerpo)
+    check(ra.status_code == 201, f"(a) alta HTTP {ra.status_code}: {ra.text[:150]}")
+    check(CLIENT_PASS not in ra.text, "(a) la respuesta contiene la contraseña")
+    rl = c.call("POST", f"{GATEWAY}/api/login", body={"username": email, "password": CLIENT_PASS})
+    check(rl.status_code == 200, f"(b) login HTTP {rl.status_code}")
+    check(rl.json().get("rol") == "cliente", f"(b) rol {rl.json().get('rol')} (esperado cliente)")
+    tok = rl.json()["access_token"]
+    rp = c.call("GET", f"{GATEWAY}/api/clients/{email}", token=tok)
+    check(rp.status_code == 200, f"(c) perfil propio HTTP {rp.status_code}")
+    check(rp.json().get("email") == email and "password" not in rp.json(), "(c) perfil incorrecto o con password")
+    rx = c.call("GET", f"{GATEWAY}/api/clients/{C1}", token=tok)
+    check(rx.status_code == 403, f"(c) perfil ajeno HTTP {rx.status_code} (esperado 403)")
+    rd = c.call("POST", f"{GATEWAY}/api/register", body=cuerpo)
+    check(rd.status_code == 400, f"(d) alta repetida HTTP {rd.status_code} (esperado 400)")
+    re_ = c.call("POST", f"{GATEWAY}/api/register", body={"nombre": "Intruso E3", "email": ADMIN_USER, "password": CLIENT_PASS})
+    check(re_.status_code == 403, f"(e) correo del operador HTTP {re_.status_code} (esperado 403)")
+    rf = c.call("POST", f"{GATEWAY}/api/register", body={"nombre": "Corta E3", "email": f"corta.{uuid.uuid4().hex[:6]}.e3@example.cl", "password": "123"})
+    check(rf.status_code == 400, f"(f) contraseña corta HTTP {rf.status_code} (esperado 400)")
+    return "(a) alta 201; (b) login con rol cliente; (c) perfil propio 200 y ajeno 403; (d) repetida 400; (e) correo reservado 403; (f) clave corta 400"
+
+
 # --------------------------------------------------------------------------------------
 # Ejecución
 # --------------------------------------------------------------------------------------
@@ -1126,7 +1195,7 @@ def generar_informe():
                ("Procedimiento", t["proc"]),
                ("Resultado esperado", t["esp"]),
                ("Verificación", t["ver"]),
-               ("Restauración", "Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos de prueba permanecen en las cuentas de prueba.")]
+               ("Restauración", "Al terminar la ejecución se restaura el stock original de los productos (PUT como operador) y se eliminan los productos temporales; los pedidos, mensajes de contacto y cuentas de prueba permanecen.")]
         fichas.append(rf"\noindent\textbf{{{tx(t['id'])} --- {tx(t['nombre'])}}}\par\vspace{{2pt}}")
         fichas.append(r"{\footnotesize\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.0cm}|X|}\hline")
         for k, v in fil:

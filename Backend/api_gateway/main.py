@@ -1,4 +1,5 @@
 import os
+import re
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,6 +35,10 @@ ORDERS_URL = "http://127.0.0.1:9400"
 PAYMENTS_URL = "http://127.0.0.1:9500"
 CLIENTS_URL = "http://127.0.0.1:9300"
 
+# Correo reservado para la cuenta operador (no se puede registrar desde la ruta pública)
+ADMIN_EMAIL = "admin@dulcehogar.cl"
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
 # Secretos cargados desde variables de entorno 
 INTERNAL_GATEWAY_SECRET = os.getenv("INTERNAL_GATEWAY_SECRET")
 INTROSPECTION_SECRET = os.getenv("OUT_INTROSPECTION_SECRET")
@@ -63,6 +68,78 @@ async def authenticate_client(credentials: HTTPAuthorizationCredentials = Depend
 # ==========================================
 # RUTAS PÚBLICAS (No requieren token)
 # ==========================================
+
+# ==========================================
+# REGISTRO UNIFICADO (Auth + perfil en Clients) y CONTACTO
+# ==========================================
+
+async def _json_o_400(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Cuerpo JSON inválido")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Cuerpo JSON inválido")
+    return body
+
+@app.post("/api/register", status_code=201)
+async def register(request: Request):
+    """Alta de cuenta cliente en una sola operación: crea la cuenta en Auth y su perfil en Clients."""
+    body = await _json_o_400(request)
+    nombre = str(body.get("nombre", "")).strip()
+    email = str(body.get("email", "")).strip()
+    password = str(body.get("password", ""))
+
+    if not 2 <= len(nombre) <= 100:
+        raise HTTPException(status_code=400, detail="El nombre debe tener entre 2 y 100 caracteres")
+    if len(email) > 120 or not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Correo electrónico inválido")
+    if not 6 <= len(password) <= 128:
+        raise HTTPException(status_code=400, detail="La contraseña debe tener entre 6 y 128 caracteres")
+    if email.lower() == ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Ese correo está reservado")
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        # 1) Cuenta en Auth (si el usuario ya existe, Auth responde 400 y se devuelve tal cual)
+        r_auth = await client.post(f"{AUTH_URL}/register", json={"username": email, "password": password})
+        if r_auth.status_code not in (200, 201):
+            return Response(content=r_auth.content, status_code=r_auth.status_code, media_type="application/json")
+        # 2) Perfil en Clients (400 = el perfil ya existía: se acepta)
+        r_cli = await client.post(
+            f"{CLIENTS_URL}/clients",
+            json={"nombre": nombre, "email": email},
+            headers={"X-Gateway-Secret": INTERNAL_GATEWAY_SECRET}
+        )
+        if r_cli.status_code not in (201, 400):
+            raise HTTPException(
+                status_code=502,
+                detail="La cuenta se creó, pero no se pudo crear el perfil. Intenta más tarde."
+            )
+    return {"email": email, "nombre": nombre, "mensaje": "Cuenta creada. Ya puedes iniciar sesión."}
+
+@app.post("/api/contact", status_code=201)
+async def send_contact(request: Request):
+    """Formulario de contacto: el mensaje se guarda en el servicio Clients."""
+    body = await _json_o_400(request)
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        res = await client.post(
+            f"{CLIENTS_URL}/contact",
+            json=body,
+            headers={"X-Gateway-Secret": INTERNAL_GATEWAY_SECRET}
+        )
+        return Response(content=res.content, status_code=res.status_code, media_type="application/json")
+
+@app.get("/api/contact")
+async def list_contact(auth: dict = Depends(authenticate_client)):
+    """Los mensajes recibidos solo los ve el operador."""
+    if "operador" not in auth.get("roles", []):
+        raise HTTPException(status_code=403, detail="Se requieren permisos de operador")
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        res = await client.get(
+            f"{CLIENTS_URL}/contact",
+            headers={"X-Gateway-Secret": INTERNAL_GATEWAY_SECRET}
+        )
+        return Response(content=res.content, status_code=res.status_code, media_type="application/json")
 
 @app.post("/api/login")
 async def login(request: Request):

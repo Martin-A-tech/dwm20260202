@@ -1,203 +1,627 @@
-\documentclass[12pt, a4paper]{article}
+% =====================================================================================
+% EXPEDIENTE DE VALIDACIÓN - EVALUACIÓN 3 - DULCE HOGAR
+% =====================================================================================
+\documentclass[11pt,a4paper]{article}
 
-% Paquetes necesarios
 \usepackage[utf8]{inputenc}
-\usepackage[spanish]{babel}
-\usepackage{geometry}
-\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=1.8cm]{geometry}
 \usepackage{graphicx}
-\usepackage{hyperref}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{pdflscape}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
 
-% Configuración de colores para código
-\definecolor{codegreen}{rgb}{0,0.6,0}
-\definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codepurple}{rgb}{0.58,0,0.82}
-\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\lstdefinestyle{mystyle}{
-    backgroundcolor=\color{backcolour},   
-    commentstyle=\color{codegreen},
-    keywordstyle=\color{magenta},
-    numberstyle=\tiny\color{codegray},
-    stringstyle=\color{codepurple},
-    basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,         
-    breaklines=true,                 
-    captionpos=b,                    
-    keepspaces=true,                 
-    numbers=left,                    
-    numbersep=5pt,                  
-    showspaces=false,                
-    showstringspaces=false,
-    showtabs=false,                  
-    tabsize=2
-}
-\lstset{style=mystyle}
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single, backgroundcolor=\color{gray!8},
+        columns=fullflexible, keepspaces=true, showstringspaces=false}
 
-% Metadatos del documento
-\title{\textbf{Expediente de Validación y Mejoras del Backend}\\ \Large Plataforma Comercial ``Dulce Hogar''}
-\author{Martin Araneda}
-\date{\today}
+% ------------------------------ Configuración del equipo ------------------------------
+\newcommand{\pendiente}[1]{\textcolor{red}{\textbf{[PENDIENTE: #1]}}}
+\newcommand{\caso}{Panadería Dulce Hogar}
+\newcommand{\casonum}{1}
+\newcommand{\integrantes}{Martin Araneda (trabajo individual)}
+\newcommand{\seccion}{Sección 3, equipo XP34 (según la retroalimentación de la Evaluación 2)}
+\newcommand{\urlfront}{http://localhost/dwm20260202/Frontend/index.html}
+\newcommand{\fechadoc}{Diciembre de 2026}
+
+% Incluye un archivo generado; si falta, lo avisa en lugar de fallar.
+\newcommand{\safeinput}[1]{\IfFileExists{#1}{\input{#1}}{\par\pendiente{falta \detokenize{#1}; ejecute pruebas\_e3.py}\par}}
+% Figura de evidencia manual: si no existe el archivo muestra un marcador visible.
+\newcommand{\evid}[2]{%
+  \IfFileExists{evidencias/capturas/#1}%
+   {\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{evidencias/capturas/#1}\caption{#2}\end{figure}}%
+   {\par\noindent\fbox{\parbox{0.95\textwidth}{\textcolor{red}{\textbf{CAPTURA PENDIENTE}} \texttt{\detokenize{#1}} --- #2}}\par}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Dulce Hogar --- Expediente de validación, Evaluación 3}
+\fancyhead[R]{\small Protocolo v1.0}
+\fancyfoot[C]{\small\thepage}
+
+\title{\textbf{Expediente de validación de la integración frontend--backend}\\[4pt]
+\Large \caso\ --- Evaluación de la Unidad 3}
+\author{\integrantes}
+\date{\fechadoc}
 
 \begin{document}
-
 \maketitle
+\thispagestyle{fancy}
 
-\begin{abstract}
-Este documento presenta el expediente de validación de la integración frontend-backend para la plataforma ``Dulce Hogar''. Se detalla el proceso de corrección de las brechas identificadas en la Evaluación 2, la implementación de integridad transaccional (reserva y compensación de stock), validación de precios en el servidor y la integración de la pantalla de GraphQL. Además, se exponen las evidencias empíricas y la matriz de trazabilidad que demuestran el correcto funcionamiento del sistema bajo el modelo de seguridad Zero Trust.
-\end{abstract}
+\begin{center}
+\begin{tabularx}{0.95\textwidth}{|>{\bfseries}p{3.6cm}|Y|}\hline
+Caso de negocio & \caso\ (caso \casonum) \\ \hline
+Equipo & \seccion \\ \hline
+Integrantes & \integrantes \\ \hline
+Frontend evaluado & \texttt{\detokenize{\urlfront}} (servido por Apache/XAMPP) \\ \hline
+Backend evaluado & API Gateway, Auth, Inventory, Orders, Clients, Payments y GraphQL Gateway (ejecución local) \\ \hline
+Versión evaluada & Commit y entorno en la sección 2.1 (generados por la suite) \\ \hline
+\end{tabularx}
+\end{center}
 
-\newpage
+\section*{Resumen}
+Este expediente documenta cómo se integró el frontend responsivo de \caso\ con su backend seguro y qué
+puede afirmarse, con qué evidencias y con qué límites. Sigue la cadena exigida por la evaluación:
+\emph{requisito $\rightarrow$ criterio de aceptación $\rightarrow$ prueba $\rightarrow$ ejecución $\rightarrow$ evidencia $\rightarrow$ conclusión}.
+
+Los resultados (aprobada, fallida, bloqueada, no ejecutada), los indicadores, la matriz de trazabilidad y
+la matriz de conclusiones \textbf{se generan automáticamente} desde las ejecuciones reales de una suite de
+pruebas (\texttt{pruebas\_e3.py}) y desde un registro manual de pruebas de interfaz; no se redactan a mano ni se
+ajustan después de ejecutar. Cuando un criterio falla o no pudo ejecutarse, el expediente lo muestra y no
+sustenta afirmaciones de logro sobre él. \textbf{Este documento no afirma que el sistema sea seguro en términos
+generales ni que esté listo para producción}: acota cada conclusión al entorno local, a los datos ficticios y a las
+pruebas efectivamente ejecutadas.
 
 \tableofcontents
 \newpage
 
-\section{Ficha del Entorno y Línea Base}
-Para garantizar la reproducibilidad de las pruebas, se detalla el entorno técnico utilizado en el desarrollo y validación del sistema.
+% =====================================================================================
+\section{Alcance, línea base y componentes}
+% =====================================================================================
+\subsection{Estado inicial y cambios de arquitectura}
+La retroalimentación de la Evaluación 2 (nota registrada 4,9; 65,75/100) describía una arquitectura FastAPI con
+SQLite por servicio, Vault, GraphQL y gRPC. Esa descripción no coincide con el código que el autor ha usado: el proyecto
+siempre trabajó con MongoDB (por indicación del docente en clase) y con secretos por variables de entorno, y no existe un registro
+de una decisión de cambio; la tabla siguiente deja constancia de la diferencia entre lo descrito y lo entregado. Las brechas señaladas eran: disponibilidad sin reserva efectiva de
+stock; controles de rol y revocación poco granulares; aislamiento de red y TLS no acreditados; ADR de gRPC con
+caracterización de demanda insuficiente; ensayos de catálogo que no medían directamente gRPC; y frontend desconectado.
+La versión final difiere así:
 
-\begin{itemize}
-    \item \textbf{Sistema Operativo:} Arch Linux.
-    \item \textbf{Backend:} FastAPI (Python 3.12), Node.js (GraphQL Gateway), MongoDB (Persistencia).
-    \item \textbf{Frontend:} HTML5, Vanilla JS (Módulos ES6), Bootstrap 5.
-    \item \textbf{Servidor Web Local:} XAMPP (Apache).
-    \item \textbf{Variables de Entorno Requeridas:} \texttt{INTERNAL\_GATEWAY\_SECRET}, \texttt{OUT\_INTROSPECTION\_SECRET}, \texttt{GATEWAY\_SECRET}.
-\end{itemize}
-
-\subsection{Comando de Inicio Reproducible}
-Para levantar el ecosistema completo de 7 microservicios, se utiliza el siguiente script de Bash:
-\begin{lstlisting}[language=bash]
-sudo systemctl start mongodb
-source Backend/venv/bin/activate ; \
-export INTERNAL_GATEWAY_SECRET="gateway-api-secret-456" ; \
-export OUT_INTROSPECTION_SECRET="GatewaySecret789" ; \
-export GATEWAY_SECRET="gateway-api-secret-456" ; \
-(cd Backend/api_gateway && uvicorn main:app --reload --port 8000 > /dev/null 2>&1 &) ; \
-(cd Backend/auth_service && uvicorn main:app --reload --port 8100 > /dev/null 2>&1 &) ; \
-(cd Backend/Inventory && uvicorn main:app --reload --port 9200 > /dev/null 2>&1 &) ; \
-(cd Backend/clients && uvicorn main:app --reload --port 9300 > /dev/null 2>&1 &) ; \
-(cd Backend/orders && uvicorn main:app --reload --port 9400 > /dev/null 2>&1 &) ; \
-(cd Backend/payments && uvicorn main:app --reload --port 9500 > /dev/null 2>&1 &) ; \
-(cd Backend/graphql_gateway && node server.js > /dev/null 2>&1 &)
-\end{lstlisting}
-
-\section{Inventario de Flujos Críticos}
-Se identificaron y priorizaron tres recorridos críticos que cubren lectura, cambio persistente de estado y acceso protegido, según exige la evaluación.
-
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.5}
-\begin{tabularx}{\textwidth}{|c|X|c|c|}
-\hline
-\textbf{ID} & \textbf{Objetivo del Flujo} & \textbf{Riesgo} & \textbf{Servicios} \\ \hline
-F01 & Visualizar catálogo y stock actualizado. & Alto (Sobreventa) & Gateway, Inventory \\ \hline
-F02 & Crear pedido y reservar stock. & Crítico (Pérdida de inventario) & Gateway, Orders, Inventory \\ \hline
-F03 & Procesar pago y compensar stock si falla. & Crítico (Inconsistencia de datos) & Gateway, Payments, Orders \\ \hline
-F04 & Consultar historial de pedidos con detalle. & Medio (Privacidad) & Gateway, GraphQL \\ \hline
-F05 & Gestión de catálogo (Operador). & Alto (Seguridad) & Gateway, Auth, Inventory \\ \hline
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.3cm}|Y|Y|Y|}\hline
+\textbf{Aspecto} & \textbf{Evaluación 2 (según retroalimentación)} & \textbf{Versión final (código entregado)} & \textbf{Motivo} \\ \hline
+Persistencia & SQLite por servicio & MongoDB, una base por servicio (\texttt{dulce\_hogar\_*}) & No hubo decisión de cambio: el proyecto usó MongoDB desde el inicio, por indicación del docente en clase. La mención de SQLite en la retroalimentación no corresponde al código del autor. \\ \hline
+Secretos & Vault & Variables de entorno por proceso (sin gestor dedicado, L07) & El proyecto no incluye Vault ni otro gestor de secretos y no se registra una decisión de reemplazo; se declara como limitación (L07) y no se emiten conclusiones sobre custodia o rotación de secretos. \\ \hline
+gRPC & Orders consultaba disponibilidad por gRPC & No incluye gRPC; Orders consulta a Inventory por REST & ADR-001 (anexo A) \\ \hline
+Stock & Disponibilidad sin reserva & \texttt{POST /products/reserve} con reversión del lote y \texttt{/products/restore} & Brecha de E2 (C8) \\ \hline
+Precios & Total aportado por el cliente & Orders recalcula el total con los precios de Inventory & Brecha de E2 (C8) \\ \hline
+Frontend & Desconectado & Catálogo, login, carrito, pagos y pedidos contra el gateway & Objetivo de esta evaluación \\ \hline
+Administración, contacto y registro & Administración solo por API; formulario de contacto sin backend; alta de cuenta no unificada & Pantalla \texttt{admin.html}, \texttt{POST /api/contact} y \texttt{POST /api/register} con pantalla \texttt{registro.html} & Cierre de brechas de integración (H13--H15) \\ \hline
+Mis Pedidos (GraphQL) & Sin pantalla que consuma GraphQL & Pantalla que agrega Orders (pedidos) e Inventory (stock actual) con aviso de información incompleta & Brecha de E2 (C6) \\ \hline
 \end{tabularx}
-\caption{Inventario de flujos del caso de negocio.}
-\end{table}
+\end{center}
 
-\section{Criterios de Aceptación y Protocolo de Pruebas}
-A continuación, se detallan las pruebas ejecutadas para validar las correcciones solicitadas por el docente, aplicando la regla: \textit{Requisito \(\rightarrow\) Criterio \(\rightarrow\) Prueba \(\rightarrow\) Ejecución \(\rightarrow\) Evidencia \(\rightarrow\) Conclusión}.
+\subsection{Clasificación de componentes: reales, sandbox y dobles de prueba}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{2.2cm}|Y|}\hline
+\textbf{Componente} & \textbf{Tipo} & \textbf{Observación y límite de las conclusiones} \\ \hline
+API Gateway (FastAPI :8000) & Real & Autenticación por introspección, autorización por rol y propiedad, inyección de identidad. \\ \hline
+Auth Service (:8100) & Real & Sesiones por token con expiración de 60 min; contraseñas con SHA-256 sin sal (L01). \\ \hline
+Inventory (:9200), Orders (:9400), Clients (:9300), Payments (:9500) & Real & Cada uno con su base MongoDB y verificación del secreto de servicio. \\ \hline
+GraphQL Gateway (Node :8090) & Real & Agrega Orders e Inventory; sin límites de profundidad/costo (L05). \\ \hline
+MongoDB & Real (local) & Instancia local única; sin replicación. \\ \hline
+Pasarela de pago & \textbf{Doble de prueba} & Regla: tarjeta que termina en \texttt{0000} se rechaza. Las conclusiones valen solo para el contrato simulado y no demuestran interoperabilidad con un proveedor real (L08). \\ \hline
+Administrador de secretos & No dedicado & Secretos en variables de entorno (L07). \\ \hline
+Analítica y gRPC & No aplican & Ver ADR-001 y sección 1.3. \\ \hline
+Mensajes de contacto & Real (Clients) & Se guardan en MongoDB (\texttt{contact\_messages}) y los lee el operador; no hay envío de correo ni mensajería externa (L16). \\ \hline
+\end{tabularx}
+\end{center}
 
-\subsection{P01: Reserva efectiva de stock (F02)}
-\textbf{Criterio de Aceptación (CA01):} Al crear un pedido, el microservicio de inventario debe descontar las unidades correspondientes antes de guardar la orden.
-\begin{itemize}
-    \item \textbf{Precondición:} Base de datos con stock inicial de 50 unidades para ``Pan Amasado''.
-    \item \textbf{Ejecución (RUN01):} Se envía un \texttt{POST /api/orders} simulando la compra de 1 unidad.
-    \item \textbf{Resultado Esperado:} Estado 200 OK y stock reducido a 49 en MongoDB.
-    \item \textbf{Evidencia (E01):} Consulta a MongoDB tras la ejecución.
-\end{itemize}
-% INSERTAR CAPTURA AQUI (Terminal mostrando stock 49)
-\begin{figure}[H]
-    \centering
-    % \includegraphics[width=0.8\textwidth]{evidencia_stock_49.png}
-    \caption{Evidencia E01: Verificación de reserva de stock en base de datos.}
-    \label{fig:stock}
+\subsection{Decisión sobre analítica y gRPC}
+Se mantiene la decisión de la Unidad 2 con fundamento actualizado (ADR-001, anexo A): \textbf{no se implementa analítica
+ni gRPC}. La demanda proyectada del caso (500 pedidos diarios) es de órdenes de magnitud inferior a los volúmenes que
+justifican un canal binario o streaming, y no existe en el caso un reporte intensivo ni un flujo de eventos. Esta es una
+decisión por requisitos y carga proyectada; \textbf{este expediente no emite conclusiones de rendimiento} (sección 3.2).
+
+\subsection{Requisitos en alcance}
+Los requisitos se derivan del caso, de las pantallas entregadas y de la guía de la Unidad 2.
+Los identificadores R01--R17 los asignó el autor en este expediente: derivan del caso Panadería Dulce Hogar (caso 1), de las pantallas del frontend y de las brechas de la Evaluación 2; no se dispone de una numeración oficial de requisitos de la Unidad 2, por lo que no se conservan identificadores previos. Es un supuesto declarado: un requisito del enunciado que no figure aquí queda fuera del alcance evaluado.
+\safeinput{evidencias/informe/requisitos.tex}
+
+\subsection{Inventario de flujos}
+Cada flujo se clasifica por el efecto de un fallo sobre usuarios, datos y negocio. La tabla se divide en dos partes por ancho de página.
+\safeinput{evidencias/informe/inventario_a.tex}
+\safeinput{evidencias/informe/inventario_b.tex}
+
+\subsection{Recorridos críticos seleccionados}
+Se eligen tres recorridos para validación profunda. Juntos cubren lectura, cambio persistente de estado y acceso protegido, e involucran
+Inventory, Orders, Clients y Payments. La selección no excluye los demás flujos, que también tienen pruebas.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.6cm}|Y|Y|Y|Y|}\hline
+\textbf{Recorrido} & \textbf{Éxito} & \textbf{Rechazo o fallo} & \textbf{Límite o recuperación} & \textbf{Riesgo que representa} \\ \hline
+RC1 Lectura: catálogo (F01) & P01 & P25 (Inventory detenido) & P25 (recuperación al reiniciar) & Sin catálogo no hay compra. \\ \hline
+RC2 Cambio de estado: pedido y pago (F03, F04) & P08, P14 & P09, P15, P16, P18 & P10, P11, P17 & Pérdida o sobreventa de stock; cobros duplicados; precios manipulados. \\ \hline
+RC3 Acceso protegido: pedidos y perfil (F05, F07) & P13 (propios), P19, P22, P24 & P13 (ajenos), P20, P22 (ajeno) & P23 (límite de profundidad), P26 & Filtración de datos personales entre clientes. \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Recorrido de las solicitudes}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,minimum height=0.8cm,font=\footnotesize,fill=gray!8},>=Stealth]
+\node[box] (nav) at (0,0) {Navegador\\(Frontend)};
+\node[box] (gw) at (3.4,0) {API Gateway\\:8000};
+\node[box] (auth) at (7.6,3.6) {Auth :8100};
+\node[box] (inv) at (7.6,2.2) {Inventory :9200};
+\node[box] (ord) at (7.6,0.8) {Orders :9400};
+\node[box] (cli) at (7.6,-0.6) {Clients :9300};
+\node[box] (pay) at (7.6,-2.0) {Payments :9500};
+\node[box] (gql) at (7.6,-3.4) {GraphQL :8090};
+\node[box,fill=blue!8] (db) at (11.6,0.8) {MongoDB\\(una base\\por servicio)};
+\draw[->] (nav) -- (gw);
+\foreach \s in {auth,inv,ord,cli,pay,gql} \draw[->] (gw.east) -- (\s.west);
+\foreach \s in {auth,inv,ord,cli,pay} \draw[->,dashed] (\s.east) -- (db.west);
+\end{tikzpicture}
+\caption{Recorrido externo: el navegador solo conoce el gateway. Líneas punteadas: acceso a persistencia. Las llamadas entre servicios se listan en la tabla siguiente.}
 \end{figure}
 
-\subsection{P02: Validación de precios (Anti-tampering)}
-\textbf{Criterio de Aceptación (CA02):} El servidor no debe confiar en los precios enviados por el navegador. Si el total difiere del valor real en la base de datos, el pedido debe rechazarse.
-\begin{itemize}
-    \item \textbf{Ejecución (RUN02):} Se envía un \texttt{POST /api/orders} alterando el JSON para que un pan cueste \$1 en lugar de \$1500.
-    \item \textbf{Resultado Esperado:} HTTP 400 Bad Request (\textit{``El precio total ha sido alterado...''}).
-    \item \textbf{Evidencia (E02):} Captura de la terminal con el bloqueo del Gateway.
-\end{itemize}
-% INSERTAR CAPTURA AQUI (Terminal mostrando error 400 de precio alterado)
-
-\subsection{P03: Compensación de pago rechazado (F03)}
-\textbf{Criterio de Aceptación (CA03):} Si la pasarela de pagos rechaza la transacción, el sistema debe ejecutar una acción compensatoria devolviendo el stock al inventario para evitar pérdidas.
-\begin{itemize}
-    \item \textbf{Precondición:} Stock actual en 49 unidades.
-    \item \textbf{Ejecución (RUN03):} Se envía un \texttt{POST /api/payments} con un número de tarjeta terminado en \texttt{0000} (simulador de rechazo).
-    \item \textbf{Resultado Esperado:} HTTP 400 (Pago rechazado) y el stock en MongoDB debe volver a 49.
-    \item \textbf{Evidencia (E03):} Log del microservicio de pagos y consulta a MongoDB.
-\end{itemize}
-
-\subsection{P04: Agregación GraphQL y UI (F04)}
-\textbf{Criterio de Aceptación (CA04):} El frontend debe consumir una consulta GraphQL que una datos de \textit{Orders} e \textit{Inventory} para mostrar el historial del cliente autenticado.
-\begin{itemize}
-    \item \textbf{Ejecución (RUN04):} El usuario inicia sesión y accede a la nueva pantalla \texttt{pedidos.html}.
-    \item \textbf{Resultado Esperado:} Renderización de tarjetas con los pedidos y el detalle del stock de cada producto.
-    \item \textbf{Evidencia (E04):} Captura de la interfaz web (Frontend) y del JSON retornado por el Gateway.
-\end{itemize}
-% INSERTAR CAPTURA AQUI (Pantalla de "Mis Pedidos" en el navegador)
-
-\subsection{P05: Seguridad Zero Trust y Aislamiento (F05)}
-\textbf{Criterio de Aceptación (CA05):} Los microservicios internos no deben ser accesibles sin el token de servicio (Gateway Secret), bloqueando peticiones directas.
-\begin{itemize}
-    \item \textbf{Ejecución (RUN05):} Se realiza un \texttt{curl} directo al puerto 9200 (Inventory) sin la cabecera secreta.
-    \item \textbf{Resultado Esperado:} HTTP 403 Forbidden (\textit{``Solicitud no autorizada''}).
-    \item \textbf{Evidencia (E05):} Captura de la terminal demostrando el bloqueo.
-\end{itemize}
-
-\section{Bitácora de Integración e Incidencias}
-Durante el proceso de integración, se detectaron y resolvieron los siguientes problemas técnicos:
-
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\textwidth}{|c|X|X|}
-\hline
-\textbf{ID} & \textbf{Incidencia Detectada} & \textbf{Resolución Aplicada} \\ \hline
-INC-01 & \textit{Timeout} en el Gateway (Error 500) al consultar catálogo. & Se detectó que el servicio de MongoDB no estaba iniciado. Se configuró el script de arranque para verificar el estado de la BD. \\ \hline
-INC-02 & Imágenes 404 en el frontend (ej. \texttt{Torta3Leches.jpg}). & Las rutas en MongoDB no coincidían con los nombres exactos de los archivos en Linux (case-sensitive). Se actualizaron los documentos. \\ \hline
-INC-03 & GraphQL denegaba acceso con token válido. & El servidor de Node.js requería la variable \texttt{GATEWAY\_SECRET}, pero el script de arranque no la exportaba. Se agregó al archivo de inicio. \\ \hline
-INC-04 & Variables en \texttt{localStorage} mostraban rol como \texttt{null}. & El \texttt{loginForm.js} no guardaba el rol retornado por el Auth Service. Se actualizó el script para persistir la variable. \\ \hline
+\textbf{Rutas externas del gateway (versión evaluada).}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{0.9cm}|p{3.6cm}|p{3.0cm}|Y|}\hline
+\textbf{Verbo} & \textbf{Ruta externa} & \textbf{Acceso} & \textbf{Destino y controles} \\ \hline
+POST & /api/login & Anónimo & Auth \texttt{/login} \\ \hline
+POST & /api/logout & Anónimo (token en cuerpo) & Auth \texttt{/logout}: revoca la sesión \\ \hline
+GET & /api/products & Anónimo & Inventory \texttt{/products}: secreto de servicio inyectado \\ \hline
+POST, PUT, DELETE & /api/products[/id] & Operador & Introspección + rol en el gateway; Inventory \\ \hline
+POST & /api/clients & Anónimo & Clients \texttt{/clients} (perfil) \\ \hline
+GET & /api/clients/\{email\} & Autenticado, titular & Clients verifica \texttt{X-Authenticated-User} \\ \hline
+POST & /api/orders & Autenticado; email = usuario & Orders: recalcula total, reserva stock, idempotencia \\ \hline
+GET & /api/orders/\{email\} & Titular u operador & Orders \texttt{/orders/\{email\}} \\ \hline
+POST & /api/payments & Autenticado & Payments: monto, propiedad, estado, compensación \\ \hline
+POST & /graphql & Autenticado & GraphQL privado con identidad y roles verificados \\ \hline
 \end{tabularx}
-\caption{Bitácora de incidencias de integración.}
-\end{table}
+\end{center}
 
-\section{Matriz de Trazabilidad de la Evaluación}
-La siguiente tabla relaciona las brechas de la evaluación anterior con las soluciones implementadas y evidenciadas.
-
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.4}
-\begin{tabularx}{\textwidth}{|p{3cm}|X|X|c|}
-\hline
-\textbf{Criterio} & \textbf{Brecha Original (Feedback)} & \textbf{Mejora Implementada (Evidencia)} & \textbf{Estado} \\ \hline
-C8 & \textit{``Comprobación sin reserva efectiva de stock''} & Ruta \texttt{/products/reserve} atómica en Inventory. Comprobado con P01. & Superado \\ \hline
-C8 & \textit{``Falta de controles de compensación''} & Ruta \texttt{/products/restore} gatillada si falla el pago. Comprobado con P03. & Superado \\ \hline
-C8 & \textit{``El servidor confía en precios del cliente''} & Validación de precios consultando a Inventory antes de guardar. Comprobado con P02. & Superado \\ \hline
-C6 & \textit{``Frontend desconectado de GraphQL''} & Creación de \texttt{pedidos.html} y resolver \texttt{getPedidosCliente}. Comprobado con P04. & Superado \\ \hline
-C4/C5 & \textit{``Faltan controles granulares de rol y revocación''} & Implementación de \texttt{/logout} y limpieza de sesión en frontend. & Superado \\ \hline
-C7.1 & \textit{``Caracterización de gRPC insuficiente''} & Documentación de ADR-001 justificando REST por latencia (p95 478ms). & Superado \\ \hline
+\textbf{Llamadas entre servicios (red privada) y credenciales.}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.2cm}|Y|p{3.4cm}|}\hline
+\textbf{Origen} & \textbf{Destino} & \textbf{Operación} & \textbf{Credencial (referencia)} \\ \hline
+Gateway & Auth & \texttt{POST /introspect} & \texttt{OUT\_INTROSPECTION\_SECRET} \\ \hline
+Gateway & Inventory, Orders, Clients, Payments, GraphQL & Enrutamiento con identidad verificada en \texttt{X-Authenticated-User} / \texttt{-Roles} & \texttt{INTERNAL\_GATEWAY\_SECRET} \\ \hline
+Orders & Inventory & \texttt{GET /products}, \texttt{POST /products/reserve} & \texttt{INTERNAL\_GATEWAY\_SECRET} \\ \hline
+Payments & Orders & \texttt{GET /orders/id/\{id\}}, \texttt{PATCH /orders/\{id\}/estado} & \texttt{INTERNAL\_GATEWAY\_SECRET} \\ \hline
+Payments & Inventory & \texttt{POST /products/restore} (compensación) & \texttt{INTERNAL\_GATEWAY\_SECRET} \\ \hline
+GraphQL & Orders, Inventory & \texttt{GET /orders/\{email\}}, \texttt{GET /products} & \texttt{GATEWAY\_SECRET} (mismo valor) \\ \hline
 \end{tabularx}
-\caption{Matriz de trazabilidad de mejoras.}
-\end{table}
+\end{center}
+Los valores de los secretos no se documentan ni se incluyen en evidencias; solo sus nombres simbólicos.
 
-\section{Conclusiones}
-El sistema ``Dulce Hogar'' ha evolucionado desde un backend desconectado hacia una arquitectura de microservicios robusta y validada. 
+\subsection{Limitaciones conocidas}
+Se declaran antes de ejecutar las pruebas y condicionan las conclusiones. Las limitaciones verificables por ejecución se evalúan en las pruebas; aquí figuran las que no lo son.
+\begin{center}\footnotesize
+\begin{longtable}{|p{0.9cm}|p{5.2cm}|p{9.0cm}|}\hline
+\textbf{ID} & \textbf{Limitación} & \textbf{Efecto sobre las conclusiones} \\ \hline\endhead
+L01 & Contraseñas con SHA-256 sin sal en Auth. & No se concluye sobre resistencia a ataques de diccionario; se recomienda hash adaptativo con sal. \\ \hline
+L02 & El rol operador se asigna a un correo fijo en \texttt{/register} y el registro es público. & El rol operador es seguro solo si la cuenta se creó antes; no se probó la escalada. \\ \hline
+L03 & Un secreto de servicio compartido entre gateway, Orders, Payments y GraphQL. & Quien lo obtenga accede a todos los servicios; P21 prueba rechazo sin secreto, no segregación por tramo. \\ \hline
+L04 & Sin límite de intentos ni de tasa de solicitudes. & Sin conclusiones sobre fuerza bruta ni abuso. \\ \hline
+L05 & GraphQL con introspección habilitada, sin límite de costo y sin paginación (el límite de profundidad sí existe y se prueba en P23). & Consultas anchas (muchos campos o alias) no están acotadas. \\ \hline
+L06 & Comunicación HTTP local, sin TLS ni red privada aislada. & El aislamiento se evidencia solo por el secreto de servicio (P21). \\ \hline
+L07 & Secretos en variables de entorno, sin gestor dedicado ni rotación automatizada. & Sin conclusiones sobre custodia, rotación o revocación de secretos. \\ \hline
+L08 & Pasarela de pago simulada. & Conclusiones válidas solo para el contrato simulado. \\ \hline
+L09 & Sin índices únicos (idempotencia, pagos, cuentas) y concurrencia no probada. & R06 y R07 se acotan a ejecuciones secuenciales. \\ \hline
+L10 & CORS abierto en el gateway (\texttt{allow\_origins = *}, sin credenciales de cookie). & Sin conclusiones sobre restricción de orígenes. \\ \hline
+L11 & \texttt{PUT /products} sin \texttt{stock} lo reinicia al valor por defecto del modelo. & Afecta la administración de catálogo (R10). \\ \hline
+L12 & Los servicios no registran \texttt{X-Correlation-ID}. & La vinculación entre fuentes se hace por identificador de pedido, hora y estado leído; la suite envía el identificador en cada solicitud. \\ \hline
+L13 & El token se guarda en \texttt{localStorage} del navegador. & Expuesto ante XSS; fuera del alcance de las pruebas. \\ \hline
+L14 & Transiciones de estado de pedido sin operación atómica. & Dos pagos simultáneos del mismo pedido no se probaron. \\ \hline
+L15 & El registro es público, sin verificación de correo ni límite de tasa, y las cuentas de prueba no se pueden eliminar desde la API. & R17 se acota a la creación de cuenta y perfil; no se concluye sobre abuso del registro y las cuentas de prueba permanecen. \\ \hline
+L16 & Los mensajes de contacto solo se guardan: no se envía correo ni se responde, y no se pueden eliminar desde la API. & R15 se acota al registro y lectura del mensaje por el operador; no se concluye sobre la atención al cliente. \\ \hline
+L17 & La expiración automática de la sesión (60 min) no se simuló. & Solo se prueba la revocación por cierre de sesión (P05); no se concluye sobre la expiración. \\ \hline
+\end{longtable}
+\end{center}
 
-Las mejoras implementadas no solo resuelven las brechas funcionales (reserva, compensación, GraphQL), sino que fortalecen la seguridad mediante la validación estricta de precios en el servidor y el aislamiento de la red (Zero Trust). El uso de un API Gateway centralizado, junto con la implementación de patrones de idempotencia y compensación transaccional, garantiza que el sistema mantenga la integridad de los datos frente a fallos de red o intentos de fraude por parte del cliente.
+% =====================================================================================
+\section{Entorno y reproducibilidad}
+% =====================================================================================
+\subsection{Ficha del entorno}
+Generada por la suite en la máquina donde se ejecutan los servicios (versiones reales, no declaradas a mano).
+\safeinput{evidencias/informe/entorno.tex}
 
-Finalmente, el frontend fue completamente adaptado para consumir los servicios reales, demostrando la viabilidad técnica de la plataforma para el negocio de la panadería artesanal.
+\subsection{Datos de prueba y cuentas por rol}
+Todos los datos son ficticios. El catálogo inicial (seed) contiene:
+\begin{center}\footnotesize
+\begin{tabular}{|l|r|r|l|}\hline
+\textbf{Producto} & \textbf{Precio (CLP)} & \textbf{Stock} & \textbf{Imagen} \\ \hline
+Pan Amasado Tradicional & 1500 & 50 & img/pan\_amasado.jpg \\ \hline
+Pan de Masa Madre & 3500 & 20 & img/PanMasaMadre.jpg \\ \hline
+Torta Tres Leches & 12000 & 10 & img/Torta3leches.jpg \\ \hline
+Facturas Surtidas & 4500 & 30 & img/Facturassurtidas.jpg \\ \hline
+Empanada de Pino & 2500 & 40 & img/Empanada de pino.jpg \\ \hline
+Pan Integral y Semillas & 2800 & 25 & img/Panintegralysemilla.jpg \\ \hline
+Berlín de Crema & 1200 & 60 & img/Berlinesdecrema.jpg \\ \hline
+Croissant Francés & 1800 & 35 & img/CroissantFrances.jpg \\ \hline
+\end{tabular}
+\end{center}
+\textbf{Cuentas:} operador \texttt{admin@dulcehogar.cl}; clientes de prueba \texttt{cliente1.e3@example.cl} y \texttt{cliente2.e3@example.cl}
+(las crea la suite). Las contraseñas se entregan por variables de entorno y no figuran en este documento ni en las evidencias.
+
+\subsection{Inicio y detención del sistema}
+Los secretos se generan aleatoriamente y se exportan solo en la terminal que lanza los servicios (valores no incluidos aquí).
+\begin{lstlisting}[language=bash]
+# 1) Base de datos
+sudo systemctl start mongodb
+
+# 2) Secretos (generar valores aleatorios; NO guardarlos en el repositorio)
+export INTERNAL_GATEWAY_SECRET="$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')"
+export OUT_INTROSPECTION_SECRET="$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')"
+export GATEWAY_SECRET="$INTERNAL_GATEWAY_SECRET"      # el GraphQL usa el mismo valor
+
+# 3) Servicios (logs a archivos, utiles como traza del backend)
+source Backend/venv/bin/activate ; mkdir -p logs
+(cd Backend/auth_service   && uvicorn main:app --host 127.0.0.1 --port 8100 > ../../logs/auth.log 2>&1 &)
+(cd Backend/Inventory      && uvicorn main:app --host 127.0.0.1 --port 9200 > ../../logs/inventory.log 2>&1 &)
+(cd Backend/clients        && uvicorn main:app --host 127.0.0.1 --port 9300 > ../../logs/clients.log 2>&1 &)
+(cd Backend/orders         && uvicorn main:app --host 127.0.0.1 --port 9400 > ../../logs/orders.log 2>&1 &)
+(cd Backend/payments       && uvicorn main:app --host 127.0.0.1 --port 9500 > ../../logs/payments.log 2>&1 &)
+(cd Backend/graphql_gateway && node server.js > ../../logs/graphql.log 2>&1 &)
+(cd Backend/api_gateway    && uvicorn main:app --host 127.0.0.1 --port 8000 > ../../logs/gateway.log 2>&1 &)
+
+# Detener
+pkill -f "uvicorn main:app" ; pkill -f "node server.js"
+\end{lstlisting}
+
+\subsection{Datos iniciales, ejecución de la suite y restauración}
+\begin{lstlisting}[language=bash]
+# Seed del catalogo (una vez, o para restaurar el estado inicial)
+mongosh dulce_hogar_inventory --eval 'db.products.deleteMany({}); db.products.insertMany([
+ {nombre:"Pan Amasado Tradicional",precio:1500,img:"img/pan_amasado.jpg",stock:50},
+ {nombre:"Pan de Masa Madre",precio:3500,img:"img/PanMasaMadre.jpg",stock:20},
+ {nombre:"Torta Tres Leches",precio:12000,img:"img/Torta3leches.jpg",stock:10},
+ {nombre:"Facturas Surtidas",precio:4500,img:"img/Facturassurtidas.jpg",stock:30},
+ {nombre:"Empanada de Pino",precio:2500,img:"img/Empanada de pino.jpg",stock:40},
+ {nombre:"Pan Integral y Semillas",precio:2800,img:"img/Panintegralysemilla.jpg",stock:25},
+ {nombre:"Berlin de Crema",precio:1200,img:"img/Berlinesdecrema.jpg",stock:60},
+ {nombre:"Croissant Frances",precio:1800,img:"img/CroissantFrances.jpg",stock:35}])'
+
+# Cuenta operador (la primera cuenta con este correo recibe el rol operador)
+curl -s -X POST http://127.0.0.1:8100/register -H 'Content-Type: application/json' \
+     -d '{"username":"admin@dulcehogar.cl","password":"<clave-operador>"}'
+
+# Suite (dos ejecuciones independientes, mismo estado inicial)
+export E3_ADMIN_PASS='<clave-operador>' ; export E3_CLIENT_PASS='<clave-clientes-de-prueba>'
+python pruebas_e3.py --run A
+python pruebas_e3.py --run B
+python pruebas_e3.py --informe          # tras completar evidencias/manuales.csv
+
+# Restauracion total del estado inicial (borra TODAS las bases del proyecto)
+for d in inventory orders payments clients auth; do mongosh dulce_hogar_$d --eval 'db.dropDatabase()'; done
+# ...y repetir seed y alta del operador.
+\end{lstlisting}
+\textbf{Intervención manual necesaria:} detener/reiniciar Inventory (P25, P26), pruebas de interfaz (P27--P31, P34, P35), captura de pantallas y
+edición de \texttt{evidencias/manuales.csv}. Todo lo demás es automático.
+
+% =====================================================================================
+\section{Criterios y protocolo de pruebas}
+% =====================================================================================
+\subsection{Principios del protocolo}
+\begin{itemize}[leftmargin=*]
+  \item Los criterios (CA01--CA31) y los resultados esperados se definen en las fichas \emph{antes} de ejecutar; el resultado observado se registra por separado y no modifica el criterio.
+  \item Cada prueba automatizada comprueba el efecto sobre los datos con una lectura posterior independiente de la solicitud que lo produjo (catálogo para el stock; \texttt{GET /api/orders/\{email\}} para el pedido).
+  \item Los rechazos previstos cuentan como aprobados cuando el sistema rechaza correctamente (por ejemplo, 403 al acceder a un pedido ajeno).
+  \item Estados: \emph{aprobada}, \emph{fallida}, \emph{bloqueada} (no pudo ejecutarse por una causa declarada) y \emph{no ejecutada} (planificada pero sin ejecución).
+  \item Las ejecuciones no se sobrescriben. Un cambio de versión implica una nueva ejecución y sus resultados no se suman a los de la versión anterior.
+\end{itemize}
+
+\subsection{Rendimiento}
+No se fijan objetivos de tiempo ni de carga en esta evaluación; por lo tanto \textbf{no se incluyen conclusiones de rendimiento}.
+Los tiempos que aparecen en las evidencias crudas son informativos y no se usan para aceptar ni rechazar criterios.
+
+\subsection{Fichas de prueba}
+\safeinput{evidencias/informe/fichas_pruebas.tex}
+
+\subsection{Historial del protocolo}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{1.4cm}|p{2.4cm}|Y|Y|}\hline
+\textbf{Versión} & \textbf{Fecha} & \textbf{Cambio y motivo} & \textbf{Revisión entre integrantes} \\ \hline
+1.0 & 2026-12-04 & Versión inicial del protocolo (31 pruebas, 31 criterios). & Sin revisión entre integrantes: el trabajo fue individual (el autor diseñó, implementó y ejecutó el protocolo). Se declara como amenaza a la validez (sección 7.4). \\ \hline
+1.1 & 2026-12-08 & Se agregan P32--P35 (contacto, registro unificado y administración desde la interfaz) tras implementar los incrementos I7--I9 para cerrar brechas de integración detectadas en la revisión (H13--H15). Los requisitos R10, R15 y R17 pasan a tener criterios y pruebas. Se actualizan F06, F11 y F12 y las limitaciones L15 y L16. El cambio se hizo \textbf{antes} de ejecutar RUN A y RUN B; ambas ejecutan el protocolo 1.1 completo (35 pruebas). & Sin revisión entre integrantes (trabajo individual). \\ \hline
+\end{tabularx}
+\end{center}
+
+% =====================================================================================
+\section{Integración incremental}
+% =====================================================================================
+\subsection{Verificación de contratos frontend--backend}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|Y|Y|p{2.4cm}|}\hline
+\textbf{Interfaz} & \textbf{El frontend envía / espera} & \textbf{El backend define} & \textbf{Resultado} \\ \hline
+Catálogo & Usa \texttt{id}, \texttt{nombre}, \texttt{precio}, \texttt{img}. & \texttt{id} (texto), \texttt{nombre}, \texttt{precio} (entero), \texttt{img}, \texttt{stock} (entero). & Coincide (P01). \\ \hline
+Login & Envía \texttt{username}, \texttt{password}; usa \texttt{access\_token} y \texttt{rol}. & \texttt{LoginRequest}; respuesta con \texttt{access\_token}, \texttt{token\_type}, \texttt{expires\_in}, \texttt{rol}. & Coincide (P02). \\ \hline
+Pedido & Envía \texttt{cliente\_email}, \texttt{items}[\{\texttt{id}, \texttt{nombre}, \texttt{precio}\}], \texttt{total}, \texttt{idempotency\_key}. & \texttt{OrderIn}: mismos campos; no existe campo de cantidad (cada unidad es un ítem repetido). & Coincide. Decisión: cantidad = repeticiones del ítem. \\ \hline
+Pago & Envía \texttt{order\_id}, \texttt{monto}. & \texttt{PaymentIn}: además \texttt{tarjeta} opcional (valor por defecto). & Coincide; el rechazo de pago se ejercita por API (P16, P17). \\ \hline
+Pedidos (GraphQL) & \texttt{getPedidosCliente(email)} con variables; pide \texttt{items} y \texttt{productos\_detallados} (stock). & Esquema con \texttt{Pedido}, \texttt{ItemPedido}, \texttt{Producto}; \texttt{productos\_detallados} se resuelve con Inventory. & Diferencias encontradas y resueltas: H05, H10 (sección 6). \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Incrementos}
+Cada incremento conecta la interfaz con un servicio real y queda cubierto por pruebas que se re-ejecutan completas en cada RUN (regresión: P01--P05 cubren los incrementos previos en cada ejecución).
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{0.8cm}|Y|p{1.6cm}|Y|p{2.0cm}|}\hline
+\textbf{Inc.} & \textbf{Cambio} & \textbf{Flujo} & \textbf{Diferencia de contrato / decisión} & \textbf{Pruebas} \\ \hline
+I1 & El catálogo deja de usar datos locales y consume \texttt{GET /api/products}. & F01 & \texttt{precio} entero; \texttt{id} es el identificador de MongoDB. & P01, P27 \\ \hline
+I2 & Login real contra el gateway; se guardan token, correo y rol. & F02 & Rol devuelto por Auth en la respuesta. & P02--P05 \\ \hline
+I3 & Carrito: creación de pedido y pago. & F03, F04 & El navegador envía precios y total, no confiables; el servidor los recalcula. & P08--P18 \\ \hline
+I4 & Pantalla Mis Pedidos con GraphQL (Orders + Inventory). & F05 & \texttt{cliente\_email} sin dato de origen (H05); la pantalla no usaba Inventory (H10). & P19, P20, P23, P29 \\ \hline
+I5 & Cierre de sesión en la interfaz. & F02 & \texttt{/api/logout} recibe el token en el cuerpo. & P05, P31 \\ \hline
+I6 & Correcciones de backend derivadas de la revisión previa. & F03, F04 & Ver hallazgos H01--H12. & P09--P18, P21, P23 \\ \hline
+I7 & Pantalla de administración (\texttt{admin.html}): acceso de operador, alta, edición y baja de productos, lectura de mensajes. & F06 & Se usan las rutas existentes \texttt{/api/products} (el \texttt{PUT} siempre envía \texttt{stock}, por L11). & P06, P07, P34 \\ \hline
+I8 & Formulario de contacto conectado: \texttt{POST /api/contact} (público) y \texttt{GET /api/contact} (operador); mensajes en Clients. & F11 & El mensaje de éxito se muestra solo con HTTP 201; el error del servidor se muestra al usuario. & P32, P35 \\ \hline
+I9 & Registro unificado \texttt{POST /api/register} (cuenta en Auth y perfil en Clients) y pantalla \texttt{registro.html}. & F12 & Correo del operador reservado (403); duplicado devuelve 400. & P33, P35 \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Bitácora de cambios (Git)}
+Generada desde el historial del repositorio (fecha, commit, autor y mensaje).
+\safeinput{evidencias/informe/bitacora_git.tex}
+
+% =====================================================================================
+\section{Ejecución y evidencias}
+% =====================================================================================
+\subsection{Registro de ejecuciones}
+Se realizan al menos dos ejecuciones independientes desde un estado inicial controlado (el stock se restaura al final de cada una).
+\safeinput{evidencias/informe/ejecuciones.tex}
+
+\subsection{Resultados por ejecución}
+Resultado observado tal como lo registró la suite o el ejecutor; no se reinterpreta aquí.
+\safeinput{evidencias/informe/resultados_todas.tex}
+
+\subsection{Comparación entre ejecuciones}
+\safeinput{evidencias/informe/comparacion.tex}
+
+\subsection{Pruebas manuales de interfaz y de fallo controlado}
+Se ejecutan una sola vez, en escritorio (1366$\times$768) y en un viewport móvil \textbf{emulado} (390$\times$844); la emulación no equivale a probar dispositivos físicos.
+Registro (navegador, viewport, ejecutor, fecha y hora con zona horaria) en \texttt{evidencias/manuales.csv}:
+\safeinput{evidencias/informe/manuales_resultados.tex}
+
+\textbf{Capturas de evidencia} (ver también la tabla de nombres en el anexo B):
+\evid{P25_01_inventory_detenido.png}{P25: catálogo con Inventory detenido (respuesta y mensaje de la interfaz).}
+\evid{P25_02_recuperado.png}{P25: catálogo recuperado tras reiniciar Inventory.}
+\evid{P26_01_graphql_inventory_detenido.png}{P26: GraphQL con Inventory detenido.}
+\evid{P27_01_catalogo.png}{P27 (escritorio): catálogo cargado desde la API.}
+\evid{P27_02_carrito.png}{P27 (escritorio): carrito antes de pagar.}
+\evid{P27_03_confirmacion.png}{P27 (escritorio): confirmación con el n.º de pedido.}
+\evid{P27_04_consulta_posterior.png}{P27: consulta posterior del mismo pedido por API (token oculto).}
+\evid{P28_01_catalogo.png}{P28 (móvil emulado): catálogo con el viewport visible.}
+\evid{P28_03_confirmacion.png}{P28 (móvil emulado): confirmación del pedido.}
+\evid{P29_01_mis_pedidos.png}{P29 (escritorio): Mis Pedidos (GraphQL).}
+\evid{P29_02_consulta_rest.png}{P29: consulta REST del mismo usuario para contraste.}
+\evid{P30_01_mis_pedidos.png}{P30 (móvil emulado): Mis Pedidos.}
+\evid{P31_01_sin_sesion.png}{P31: acceso a Mis Pedidos sin sesión.}
+\evid{P31_02_tras_logout.png}{P31: Mis Pedidos tras cerrar sesión.}
+\evid{P34_01_panel_cliente_denegado.png}{P34: sesión de cliente en admin.html (sin acceso al panel).}
+\evid{P34_02_producto_creado.png}{P34: operador crea un producto en el panel.}
+\evid{P34_03_catalogo_publico.png}{P34: el producto creado aparece en el catálogo público.}
+\evid{P35_01_contacto_enviado.png}{P35: formulario de contacto con confirmación del servidor.}
+\evid{P35_02_mensaje_en_panel.png}{P35: el operador ve el mensaje en admin.html (Mensajes).}
+\evid{P35_03_registro_ok.png}{P35: cuenta creada desde registro.html.}
+\evid{ejecucion_RUN_A.png}{Salida de la suite, RUN-A (terminal).}
+\evid{ejecucion_RUN_B.png}{Salida de la suite, RUN-B (terminal).}
+
+\subsection{Índice de evidencias}
+\safeinput{evidencias/informe/indice_evidencias.tex}
+
+\subsection{Condiciones de credibilidad}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.4cm}|Y|}\hline
+\textbf{Condición} & \textbf{Cómo se cumple en este expediente} \\ \hline
+Pertinencia & Cada prueba comprueba el efecto sobre los datos con una lectura posterior (stock, estado del pedido); un HTTP 200 no se acepta por sí solo. \\ \hline
+Trazabilidad & Cada evidencia lleva ID \texttt{E-RUN-prueba-n}, pertenece a una ejecución y a un commit; no se mezclan capturas de ejecuciones distintas. \\ \hline
+Corroboración & Las pruebas de interfaz (P27--P31, P34, P35) se contrastan con la API; el mensaje de éxito se acepta solo si el servidor lo respalda. \\ \hline
+Integridad & Las carpetas \texttt{RUN\_*} no se sobrescriben; los fallos se conservan y se informan; los ejemplos de documentación están separados de las evidencias. \\ \hline
+Reproducibilidad & Procedimiento, datos, suite y restauración en la sección 2; la parte manual está declarada. \\ \hline
+Protección & Las evidencias enmascaran contraseñas, tokens y número de tarjeta; no se registra la cabecera de autorización. Las capturas de pantalla deben revisarse antes de entregarlas. \\ \hline
+\end{tabularx}
+\end{center}
+
+% =====================================================================================
+\section{Incidencias y correcciones}
+% =====================================================================================
+\subsection{Hallazgos de revisión previa y su corrección}
+Estos hallazgos se detectaron por revisión del código y de los contratos \emph{antes} de la ejecución final; no son resultados de las pruebas.
+Se indica cómo se valida cada corrección. Las correcciones forman parte del commit evaluado.
+\begin{center}\footnotesize
+\begin{longtable}{|p{0.8cm}|p{3.7cm}|p{3.2cm}|p{3.7cm}|p{2.4cm}|}\hline
+\textbf{ID} & \textbf{Hallazgo e impacto} & \textbf{Causa} & \textbf{Corrección} & \textbf{Validación} \\ \hline\endhead
+H01 & GraphQL escribía en consola el secreto esperado y el recibido: exposición de secretos en logs. & Depuración olvidada. & Se eliminaron los \texttt{console.log}. & Inspección del código final (verificación estática; sin prueba de ejecución). \\ \hline
+H02 & Payments aceptaba \texttt{simular\_fallo} enviado por el cliente: el navegador gobernaba el resultado del pago. & Simulación controlada por el cliente. & El rechazo lo decide la pasarela simulada (tarjeta que termina en 0000). & P16, P17 \\ \hline
+H03 & Inventory aceptaba cantidades menores o iguales a cero al reservar o restaurar. & Falta de validación. & \texttt{Field(gt=0)} en la cantidad. & Inspección de código; endpoint interno (aislamiento en P21). \\ \hline
+H04 & Payments no validaba el formato de \texttt{order\_id} antes de usarlo en una URL interna. & Falta de validación. & Validación con \texttt{ObjectId.is\_valid}. & P15 (b) \\ \hline
+H05 & El esquema GraphQL declara \texttt{cliente\_email} no nulo, pero Orders no lo devolvía: una consulta que lo pidiera fallaría. & Contrato sin dato de origen. & Orders incluye \texttt{cliente\_email} en sus respuestas. & P18 (depende de ese campo) \\ \hline
+H06 & Payments no actualizaba el estado del pedido, permitía repagar, pagar un pedido ajeno y restituir stock repetidamente. & Falta de control de estado y propiedad. & Control de propiedad, estado \texttt{pendiente}, transición a \texttt{pagado} o \texttt{rechazado} y compensación única. & P14, P16, P17, P18 \\ \hline
+H07 & Orders persistía el nombre y precio de ítem enviados por el cliente (solo validaba el total). & Se guardaba el cuerpo recibido. & Se persisten los datos del catálogo. & P09 (b) \\ \hline
+H08 & Una dependencia caída producía un error 500 genérico en el gateway. & Excepción de red sin manejar. & Manejador global que responde 502 con mensaje controlado. & P25 \\ \hline
+H09 & Clients almacenaba un campo \texttt{password} en texto plano. & Modelo de entrada con contraseña. & Se eliminó el campo del modelo. & P22 \\ \hline
+H10 & La pantalla Mis Pedidos consultaba solo Orders: la agregación Orders + Inventory existía en el resolver pero no se veía en ninguna pantalla. & Consulta del frontend sin campos de Inventory. & \texttt{Pedido.productos\_detallados} se resuelve con Inventory (una llamada por solicitud) y la pantalla muestra el stock actual; si Inventory falla se informa. & P19, P26, P29 \\ \hline
+H11 & GraphQL sin límite de profundidad de consulta. & No configurado. & Regla de validación con profundidad máxima 5. & P23 \\ \hline
+H12 & La \texttt{idempotency\_key} no se acotaba al cliente (otro usuario podía recibir un pedido ajeno) y se aceptaban pedidos sin ítems. & Búsqueda solo por clave; sin validación de lista vacía. & Búsqueda por clave y cliente; validación de ítems. & P09 (c), P10 \\ \hline
+H13 & El formulario de contacto mostraba un mensaje de éxito sin enviar nada al servidor (acción solo local). & Sin backend de contacto. & \texttt{POST /api/contact} y almacenamiento en Clients; el éxito depende del HTTP 201. & P32, P35 \\ \hline
+H14 & El alta de cuenta (Auth) y el perfil (Clients) estaban separados; no había pantalla de registro. & Sin ruta única de registro. & \texttt{POST /api/register} y pantalla \texttt{registro.html}; el correo del operador queda reservado. & P33, P35 \\ \hline
+H15 & La administración del catálogo existía solo por API, sin pantalla. & Pantalla no implementada. & Pantalla \texttt{admin.html} para el operador. & P34 \\ \hline
+\end{longtable}
+\end{center}
+
+\subsection{Registro de incidencias del equipo}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{0.9cm}|Y|Y|Y|Y|}\hline
+\textbf{ID} & \textbf{Síntoma, impacto y evidencia de origen} & \textbf{Causa} & \textbf{Corrección y versión} & \textbf{Nueva ejecución y estado} \\ \hline
+INC-01 & En Mis Pedidos, el saludo mostraba el rol como \texttt{null}. Impacto bajo (solo visual). Evidencia: captura de la pantalla. & Confirmada por el equipo: la página se había cargado con la versión anterior del script; al recargar apareció el rol. & Sin cambio de código; recarga de la página. & Captura posterior tras recargar (\texttt{INC01\_rol\_tras\_recarga.png}). Cerrada. \\ \hline
+INC-02 & El catálogo no se mostraba: el gateway respondía error 500 (\emph{timeout}) al consultar productos. Impacto alto (sin catálogo no hay compra). Evidencia de origen: sin captura; registro retrospectivo del autor. & Confirmada por el autor: el servicio MongoDB no estaba iniciado al levantar los servicios. & Iniciar MongoDB antes de los servicios (paso 1 del README); se añadió a la sección de problemas frecuentes. Sin cambio de código. & Catálogo cargado en RUN A y RUN B (P01). Cerrada. \\ \hline
+INC-03 & Imágenes de productos con error 404 en el frontend (por ejemplo, \texttt{Torta3leches.jpg}). Impacto bajo (visual). Evidencia de origen: sin captura; registro retrospectivo. & Confirmada por el autor: las rutas guardadas en MongoDB no coincidían con los nombres exactos de los archivos (Linux distingue mayúsculas). & Se corrigieron las rutas \texttt{img} del seed (documento de datos iniciales del README). & Verificación visual del catálogo en P27. Cerrada. \\ \hline
+INC-04 & Las consultas GraphQL con un token válido eran rechazadas. Impacto alto en Mis Pedidos. Evidencia de origen: sin captura; registro retrospectivo. & Confirmada por el autor: el GraphQL Gateway exige \texttt{GATEWAY\_SECRET} y el script de arranque no lo exportaba. & Se agregó la variable al bloque de inicio del README. & P19 y P20 en RUN A y RUN B. Cerrada. \\ \hline
+INC-05 & Las pruebas con cuentas de usuario fallaban: se crearon muchas cuentas de prueba por problemas con las contraseñas y algunas no iniciaban sesión. Impacto medio (invalida ejecuciones de la suite). Evidencia de origen: sin captura; registro retrospectivo. & Hipótesis (no confirmada con una evidencia específica): cuentas creadas antes con otra clave; el registro rechaza una cuenta existente y el inicio de sesión posterior falla con la clave actual. & Se fijaron dos cuentas de prueba (\texttt{cliente1.e3} y \texttt{cliente2.e3}) con una única clave definida por variable de entorno, y la suite las prepara al inicio. & Ejecución previa PRE (2026-12-07 23:04, protocolo 1.0): 24 de 24 pruebas aprobadas; luego RUN A y RUN B (protocolo 1.1). Cerrada, con la causa como hipótesis. \\ \hline
+\end{tabularx}
+\end{center}
+\evid{INC01_rol_null.png}{INC-01: rol mostrado como null (evidencia de origen).}
+\evid{INC01_rol_tras_recarga.png}{INC-01: rol correcto tras recargar (nueva comprobación).}
+
+\subsection{Incidencias abiertas}
+Son incidencias abiertas las pruebas con estado \emph{fallida} o \emph{bloqueada} en la versión final (tabla de indicadores y de conclusiones, sección 7) y las limitaciones L01--L16.
+La expiración automática de la sesión no se simuló (L17); se cubrió la revocación por cierre de sesión (P05).
+Si hubiera hallazgos sin búsqueda previa, su ausencia no se interpreta como garantía: se acredita búsqueda mediante escenarios de rechazo, fallo controlado y regresión.
+
+% =====================================================================================
+\section{Análisis y conclusiones}
+% =====================================================================================
+\subsection{Indicadores}
+\safeinput{evidencias/informe/indicadores.tex}
+
+\begin{landscape}
+\subsection{Matriz de trazabilidad}
+Una fila por prueba: requisito $\rightarrow$ flujo $\rightarrow$ pantalla $\rightarrow$ rol $\rightarrow$ servicio $\rightarrow$ criterio $\rightarrow$ prueba $\rightarrow$ ejecución $\rightarrow$ evidencia $\rightarrow$ resultado consolidado $\rightarrow$ conclusión del requisito.
+\safeinput{evidencias/informe/trazabilidad.tex}
+
+\subsection{Matriz de conclusiones}
+Clasificación: \emph{demostrada en el entorno evaluado} (todas las pruebas del requisito aprobadas en la versión final), \emph{parcialmente demostrada} o \emph{no demostrada}.
+\safeinput{evidencias/informe/conclusiones.tex}
+\end{landscape}
+
+\subsection{Amenazas a la validez}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Datos pequeños y sintéticos}: 8 productos y cuentas ficticias; sin volumen ni variedad real.
+  \item \textbf{Entorno local único}: una sola máquina, sin red real ni TLS; las conclusiones de aislamiento (P21) no equivalen a segmentación de red.
+  \item \textbf{Observador que implementó el flujo}: el único integrante diseñó, implementó y ejecutó las pruebas; no hay revisión ni evaluación independiente.
+  \item \textbf{Doble de prueba} de pasarela de pagos: no demuestra interoperabilidad con un proveedor real.
+  \item \textbf{Emulación móvil}: no equivale a dispositivos físicos ni a otros navegadores.
+  \item \textbf{Concurrencia no probada}: idempotencia y pagos se probaron de forma secuencial (L09, L14).
+  \item \textbf{Trazabilidad parcial en backend}: los servicios no registran el identificador de correlación (L12); la vinculación se apoya en el identificador de pedido y en lecturas posteriores.
+  \item \textbf{Pruebas bloqueadas o no ejecutadas}: no respaldan afirmaciones de logro (por ejemplo, las manuales sin registro).
+  \item \textbf{Pruebas de interfaz} (P25--P31, P34, P35): se ejecutaron una sola vez; la repetición independiente corresponde a las pruebas automatizadas (RUN A y RUN B).
+\end{itemize}
+
+\subsection{Conclusión global}
+La integración debe leerse a través de la matriz de conclusiones: solo los requisitos clasificados como \emph{demostrada en el entorno evaluado}
+cuentan con pruebas aprobadas en todas las ejecuciones de la versión final. Los requisitos \emph{parcialmente demostrados} o \emph{no demostrados}
+no sustentan afirmaciones de logro, y las pruebas fallidas o bloqueadas se informan como incidencias abiertas. No se concluye sobre rendimiento,
+concurrencia, interoperabilidad con un proveedor de pagos real, ni sobre la seguridad del sistema fuera de los escenarios probados. Las conclusiones valen para
+la versión identificada por su commit, el entorno local descrito y los datos ficticios utilizados.
+
+\subsection{Acciones pendientes vinculadas al riesgo}
+\begin{enumerate}[leftmargin=*]
+  \item Migrar el hash de contraseñas a un algoritmo adaptativo con sal y limitar intentos de login (L01, L04).
+  \item Segregar secretos por tramo y adoptar un gestor de secretos con rotación (L03, L07); evaluar TLS y red privada (L06).
+  \item Agregar límite de costo y paginación en GraphQL (L05).
+  \item Crear índices únicos para idempotencia, pagos y cuentas, y probar concurrencia (L09, L14).
+  \item Agregar verificación de correo y límite de tasa en el registro y el contacto, y notificar por correo al operador cuando llegue un mensaje (L04, L15, L16).
+  \item Probar la expiración de sesión con un TTL corto (L17) y la caída de otras dependencias además de Inventory.
+\end{enumerate}
+
+% =====================================================================================
+\section{Entrega y defensa}
+% =====================================================================================
+\subsection{Contenido de la entrega}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{4.2cm}|Y|}\hline
+\textbf{Entregable} & \textbf{Dónde está} \\ \hline
+Aplicación integrada y despliegue reproducible & Código del frontend y del backend, versión identificada por commit; sección 2. \\ \hline
+Informe & Este documento. \\ \hline
+Matriz de trazabilidad & Sección 7.2 (generada) y anexo editable \texttt{evidencias/informe/trazabilidad.tex}. \\ \hline
+Paquete de evidencias & \texttt{evidencias/RUN\_*}, \texttt{evidencias/capturas/}, \texttt{evidencias/manuales.csv}, \texttt{logs/}; índice en la sección 5.5. \\ \hline
+Pruebas y reproducción & \texttt{pruebas\_e3.py}, protocolo manual (fichas P25--P31, P34, P35), seed y restauración. \\ \hline
+Bitácora y contribuciones & Sección 4.3 y tabla siguiente. \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Contribuciones por integrante}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{3.4cm}|Y|Y|}\hline
+\textbf{Integrante} & \textbf{Aportes} & \textbf{Respaldo (commits, ejecuciones, revisiones)} \\ \hline
+Martin Araneda (único integrante) & Todo el trabajo: backend (API Gateway, Auth, Inventory, Clients, Orders, Payments, GraphQL Gateway), frontend integrado (catálogo, carrito, pagos, Mis Pedidos), correcciones de la retroalimentación, ADR-001, protocolo y suite de pruebas, ejecuciones, incidencias y este expediente. & Historial de commits del repositorio (sección 4.3, bitácora Git) y ejecuciones RUN A y RUN B (ejecutor Martin Araneda). \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Correspondencia con el guion de la defensa}
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{5.0cm}|Y|}\hline
+\textbf{Paso de la defensa} & \textbf{Material de este expediente} \\ \hline
+1. Versión, entorno, alcance y limitaciones & Secciones 1 y 2. \\ \hline
+2. Flujo crítico elegido por el docente & RC1, RC2 o RC3 (sección 1.6): acción en el frontend y comprobación posterior por API (P27, P08, P14, P13). \\ \hline
+3. Escenario de rechazo o fallo controlado & P09, P16, P18, P20, P21 o P25. \\ \hline
+4. Reconstrucción de una conclusión & Matriz de conclusiones $\rightarrow$ trazabilidad $\rightarrow$ ficha $\rightarrow$ evidencia \texttt{E-RUN-prueba-n}. \\ \hline
+5. Corrección y validación posterior & Hallazgos H06 y H07, con P14, P16--P18 y P09. \\ \hline
+6. Aportes individuales & Tabla de contribuciones y bitácora Git. \\ \hline
+\end{tabularx}
+\end{center}
+Los cambios realizados durante la defensa se identifican como una nueva versión y no alteran los resultados entregados.
+
+\subsection{Control final del equipo}
+\begin{itemize}[leftmargin=*,label=$\square$]
+  \item El sistema inicia con las instrucciones de la sección 2 en una máquina distinta de la del autor.
+  \item Los servicios propios operan realmente (no hay respuestas simuladas en memoria).
+  \item Cada conclusión tiene pruebas y evidencias localizables; los fallos y limitaciones se conservaron.
+  \item La matriz cubre todos los requisitos (los requisitos sin prueba figuran como no demostrados).
+  \item Las capturas, logs y exportaciones no contienen contraseñas, tokens, cookies ni secretos (revisadas una por una).
+  \item Los resultados corresponden al commit final declarado.
+  \item Se eliminaron del repositorio y del README los valores reales de secretos.
+\end{itemize}
+
+% =====================================================================================
+\appendix
+\section{ADR-001: REST frente a gRPC y analítica (resumen)}
+% =====================================================================================
+\textbf{Estado:} aceptado (2026-12-04). \textbf{Decisión:} mantener REST/JSON entre servicios; no implementar gRPC ni un servicio de analítica.
+
+\textbf{Contexto y demanda.} El caso proyecta 500 pedidos diarios con atención de lunes a sábado de 07:00 a 20:00 (13 horas).
+Con los supuestos explícitos de 15 solicitudes HTTP por pedido (navegar, autenticar, crear pedido, pagar, consultar) y un factor de punta de 5$\times$,
+la proyección es: 7\,500 solicitudes por día $\approx$ 0,16 solicitudes por segundo en promedio y $\approx$ 0,8 por segundo en punta.
+Es una \textbf{proyección}, no una medición; los supuestos deben revisarse con datos reales del negocio.
+
+\textbf{Alternativas consideradas.} (1) REST/JSON, ya implementado y consumible por el navegador sin adaptador; (2) gRPC unario entre Orders e Inventory, que aporta
+contratos tipados pero exige adaptador para el navegador y herramientas adicionales; (3) servicio de analítica separado, que no se justifica sin reportes
+intensivos ni procesamiento por lotes en el caso.
+
+\textbf{Evidencia disponible y sus límites.} Los ensayos de la Evaluación 2 reportaron p95 de 478,09 ms (REST) y 1\,307,76 ms (gRPC), pero con niveles de
+concurrencia distintos (5 y 20 usuarios) y sin medir directamente la operación gRPC; \textbf{no son comparables} y no se usan para concluir que una alternativa sea más rápida.
+La decisión descansa en la carga proyectada y en la complejidad, no en esa comparación.
+
+\textbf{Consecuencias.} Menor complejidad de despliegue y de integración con el frontend. Se revisaría la decisión si hubiera necesidad de streaming, volúmenes muy superiores a la proyección
+o un reporte intensivo. Documento completo: \texttt{ADR-001-REST-vs-gRPC.md}.
+
+% =====================================================================================
+\section{Nombres de archivo para las capturas}
+% =====================================================================================
+Guarde las capturas en \texttt{evidencias/capturas/} con estos nombres para que el expediente las incluya automáticamente. Antes de guardarlas, oculte tokens, contraseñas y cabeceras de autorización.
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{|p{1.4cm}|Y|}\hline
+\textbf{Prueba} & \textbf{Archivos} \\ \hline
+P25 & \texttt{P25\_01\_inventory\_detenido.png}, \texttt{P25\_02\_recuperado.png} \\ \hline
+P26 & \texttt{P26\_01\_graphql\_inventory\_detenido.png} \\ \hline
+P27 & \texttt{P27\_01\_catalogo.png}, \texttt{P27\_02\_carrito.png}, \texttt{P27\_03\_confirmacion.png}, \texttt{P27\_04\_consulta\_posterior.png} \\ \hline
+P28 & \texttt{P28\_01\_catalogo.png}, \texttt{P28\_03\_confirmacion.png} (viewport móvil visible) \\ \hline
+P29, P30 & \texttt{P29\_01\_mis\_pedidos.png}, \texttt{P29\_02\_consulta\_rest.png}, \texttt{P30\_01\_mis\_pedidos.png} \\ \hline
+P31 & \texttt{P31\_01\_sin\_sesion.png}, \texttt{P31\_02\_tras\_logout.png} \\ \hline
+P34 & \texttt{P34\_01\_panel\_cliente\_denegado.png}, \texttt{P34\_02\_producto\_creado.png}, \texttt{P34\_03\_catalogo\_publico.png} \\ \hline
+P35 & \texttt{P35\_01\_contacto\_enviado.png}, \texttt{P35\_02\_mensaje\_en\_panel.png}, \texttt{P35\_03\_registro\_ok.png} \\ \hline
+Suite & \texttt{ejecucion\_RUN\_A.png}, \texttt{ejecucion\_RUN\_B.png} \\ \hline
+INC-01 & \texttt{INC01\_rol\_null.png}, \texttt{INC01\_rol\_tras\_recarga.png} \\ \hline
+\end{tabularx}
+\end{center}
 
 \end{document}
